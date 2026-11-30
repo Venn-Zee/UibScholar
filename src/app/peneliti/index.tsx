@@ -1,4 +1,5 @@
 import { ScreenHeader } from "@/src/components/ui/ScreenHeader";
+import { useT } from "@/src/context/language";
 import { useResponsive } from "@/src/hooks/use-responsive";
 import { stripTitles } from "@/src/lib/format";
 import { getResearchers, type Researcher } from "@/src/lib/search";
@@ -74,6 +75,7 @@ const defaultFilter: FilterState = {
 
 export default function Peneliti() {
   const router = useRouter();
+  const { t } = useT();
   const insets = useSafeAreaInsets();
   const { columns, gridItemWidth, gridGap } = useResponsive();
 
@@ -158,7 +160,7 @@ export default function Peneliti() {
 
   return (
     <SafeAreaView className="flex-1 bg-white">
-      <ScreenHeader title="Nama Peneliti" />
+      <ScreenHeader title={t("Nama Peneliti")} />
 
       {/* Search Bar + Filter Icon */}
       <View className="mx-5 mb-3 flex-row items-center gap-2.5">
@@ -167,7 +169,7 @@ export default function Peneliti() {
           <TextInput
             value={query}
             onChangeText={setQuery}
-            placeholder="Cari nama peneliti...."
+            placeholder={t("Cari nama peneliti....")}
             placeholderTextColor="#9AA3B2"
             className="flex-1 font-poppins text-sm text-primary"
           />
@@ -217,7 +219,7 @@ export default function Peneliti() {
               <Text
                 className={active ? "font-poppins-semibold text-sm text-white" : "font-poppins text-sm text-primary"}
               >
-                {label}
+                {t(label)}
               </Text>
             </Pressable>
           );
@@ -250,10 +252,10 @@ export default function Peneliti() {
                   {stripTitles(item.name)}
                 </Text>
                 <Text className="font-poppins text-[11px] text-muted">
-                  {item.programs.join(", ")}
+                  {item.programs.map((pr) => t(pr)).join(", ")}
                 </Text>
                 <Text className="font-poppins text-[11px] text-muted">
-                  {item.count} karya penelitian
+                  {t("{n} karya penelitian", { n: item.count })}
                 </Text>
               </View>
               <ChevronRight size={18} color="#1F3F6E" />
@@ -262,7 +264,7 @@ export default function Peneliti() {
         )}
         ListEmptyComponent={
           <Text className="mt-10 text-center font-poppins text-sm text-muted">
-            Peneliti tidak ditemukan.
+            {t("Peneliti tidak ditemukan.")}
           </Text>
         }
       />
@@ -308,11 +310,11 @@ export default function Peneliti() {
               style={{ flex: 1, textAlign: "center", fontSize: 16, color: "#1F3F6E" }}
               className="font-poppins-bold"
             >
-              Filter Peneliti
+              {t("Filter Peneliti")}
             </Text>
             <Pressable onPress={resetDraft} hitSlop={10} style={{ width: 48, alignItems: "flex-end" }}>
               <Text className="font-poppins-medium text-sm" style={{ color: "#F5B301" }}>
-                Reset
+                {t("Atur Ulang")}
               </Text>
             </Pressable>
           </View>
@@ -339,7 +341,7 @@ export default function Peneliti() {
                     <Text
                       className={active ? "font-poppins-semibold text-sm text-white" : "font-poppins text-sm text-primary"}
                     >
-                      {label}
+                      {t(label)}
                     </Text>
                   </Pressable>
                 );
@@ -347,11 +349,11 @@ export default function Peneliti() {
             </View>
 
             {/* Fakultas Field */}
-            <Text className="mb-1.5 font-poppins-medium text-sm text-primary">Fakultas</Text>
+            <Text className="mb-1.5 font-poppins-medium text-sm text-primary">{t("Fakultas")}</Text>
             <TextInput
               value={draftFilter.fakultas}
               onChangeText={(v) => setDraftFilter((prev) => ({ ...prev, fakultas: v }))}
-              placeholder="Contoh: Ilmu Komputer"
+              placeholder={t("Contoh: Ilmu Komputer")}
               placeholderTextColor="#9AA3B2"
               className="font-poppins text-sm text-primary"
               style={{
@@ -366,11 +368,11 @@ export default function Peneliti() {
             />
 
             {/* Program Studi Field */}
-            <Text className="mb-1.5 font-poppins-medium text-sm text-primary">Program Studi</Text>
+            <Text className="mb-1.5 font-poppins-medium text-sm text-primary">{t("Program Studi")}</Text>
             <TextInput
               value={draftFilter.programStudi}
               onChangeText={(v) => setDraftFilter((prev) => ({ ...prev, programStudi: v }))}
-              placeholder="Contoh: Sistem Informasi"
+              placeholder={t("Contoh: Sistem Informasi")}
               placeholderTextColor="#9AA3B2"
               className="font-poppins text-sm text-primary"
               style={{
@@ -385,11 +387,11 @@ export default function Peneliti() {
             />
 
             {/* Bidang Keahlian Field */}
-            <Text className="mb-1.5 font-poppins-medium text-sm text-primary">Bidang Keahlian</Text>
+            <Text className="mb-1.5 font-poppins-medium text-sm text-primary">{t("Bidang Keahlian")}</Text>
             <TextInput
               value={draftFilter.bidangKeahlian}
               onChangeText={(v) => setDraftFilter((prev) => ({ ...prev, bidangKeahlian: v }))}
-              placeholder="Contoh: Machine Learning"
+              placeholder={t("Contoh: Machine Learning")}
               placeholderTextColor="#9AA3B2"
               className="font-poppins text-sm text-primary"
               style={{
@@ -416,7 +418,7 @@ export default function Peneliti() {
             }}
             className="active:opacity-90"
           >
-            <Text className="font-poppins-bold text-base text-white">Terapkan</Text>
+            <Text className="font-poppins-bold text-base text-white">{t("Terapkan")}</Text>
           </Pressable>
         </View>
       </Modal>

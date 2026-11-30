@@ -1,3 +1,4 @@
+import { tr, useT } from "@/src/context/language";
 import { supabase } from "@/src/lib/supabase";
 import { Role, parseRole } from "@/src/types/user";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -7,6 +8,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function AuthCallback() {
   const router = useRouter();
+  const { t } = useT();
   const params = useLocalSearchParams<{ token_hash?: string; type?: string; role?: string; error_description?: string }>();
   const handled = useRef(false);
   const [message, setMessage] = useState("Memverifikasi email...");
@@ -18,7 +20,7 @@ export default function AuthCallback() {
       const role: Role = parseRole(params.role);
       if (params.error_description) {
         setMessage("Verifikasi gagal.");
-        Alert.alert("Verifikasi gagal", String(params.error_description), [
+        Alert.alert(tr("Verifikasi gagal"), String(params.error_description), [
           { text: "OK", onPress: () => router.replace({ pathname: "/login", params: { role } }) },
         ]);
         return;
@@ -29,14 +31,14 @@ export default function AuthCallback() {
           type: params.type as "signup",
         });
         if (error) {
-          setMessage("Link verifikasi tidak valid atau sudah digunakan.");
-          Alert.alert("Verifikasi gagal", error.message, [
-            { text: "Ke Login", onPress: () => router.replace({ pathname: "/login", params: { role } }) },
+          setMessage("Tautan verifikasi tidak valid atau sudah digunakan.");
+          Alert.alert(tr("Verifikasi gagal"), error.message, [
+            { text: tr("Ke Halaman Masuk"), onPress: () => router.replace({ pathname: "/login", params: { role } }) },
           ]);
           return;
         }
       }
-      setMessage("Email berhasil diverifikasi. Mengarahkan ke Login...");
+      setMessage("Email berhasil diverifikasi. Mengarahkan ke halaman masuk...");
       await supabase.auth.signOut();
       router.replace({ pathname: "/login", params: { role } });
     })();
@@ -46,7 +48,7 @@ export default function AuthCallback() {
     <SafeAreaView className="flex-1 bg-surface">
       <View className="flex-1 items-center justify-center px-8">
         <ActivityIndicator size="large" />
-        <Text className="mt-5 text-center font-poppins-medium text-base text-primary">{message}</Text>
+        <Text className="mt-5 text-center font-poppins-medium text-base text-primary">{t(message)}</Text>
       </View>
     </SafeAreaView>
   );

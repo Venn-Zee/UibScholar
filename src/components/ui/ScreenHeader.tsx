@@ -1,3 +1,4 @@
+import { useT } from "@/src/context/language";
 import { useRouter } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
 import { ReactNode } from "react";
@@ -14,6 +15,7 @@ type Props = {
 
 export function ScreenHeader({ title, right, backHref, hideBack }: Props) {
   const router = useRouter();
+  const { t } = useT();
 
   function handleBack() {
     if (backHref) {
@@ -34,7 +36,7 @@ export function ScreenHeader({ title, right, backHref, hideBack }: Props) {
           </Pressable>
         )}
         <Text numberOfLines={1} className="flex-1 font-poppins-bold text-xl text-primary">
-          {title}
+          {t(title)}
         </Text>
       </View>
       {right}

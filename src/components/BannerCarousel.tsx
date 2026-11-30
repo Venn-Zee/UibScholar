@@ -6,18 +6,19 @@ import {
   Text,
   View,
 } from "react-native";
+import { useT } from "@/src/context/language";
 import { useResponsive } from "@/src/hooks/use-responsive";
 
 // Ganti dengan gambar banner dari Figma bila sudah di-export ke assets/images.
 const banners = [
   { id: "1", title: "Sistem Penilaian Baru", subtitle: "Berlaku mulai semester genap 2025/2026" },
   { id: "2", title: "Publikasi Terverifikasi", subtitle: "Penelitian diperiksa oleh LPPM UIB" },
-  { id: "3", title: "Ajukan Penelitianmu", subtitle: "Bagikan karya ke sivitas UIB" },
 ];
 
 const GAP = 12;
 
 export function BannerCarousel() {
+  const { t } = useT();
   const { contentWidth, isSmall, gridItemWidth } = useResponsive();
   // HP: satu banner selebar kolom. Tablet: beberapa banner terlihat sekaligus, selebar kartu grid.
   const itemWidth = gridItemWidth ?? contentWidth - 40; // 40 = padding kiri-kanan Home (px-5)
@@ -41,8 +42,8 @@ export function BannerCarousel() {
         scrollEventThrottle={16}
         renderItem={({ item }) => (
           <View style={{ width: itemWidth }} className="h-36 justify-center rounded-2xl bg-primary px-5">
-            <Text className={`font-poppins-bold ${isSmall ? "text-xl" : "text-2xl"} text-white`}>{item.title}</Text>
-            <Text className="mt-1 font-poppins text-xs text-white/80">{item.subtitle}</Text>
+            <Text className={`font-poppins-bold ${isSmall ? "text-xl" : "text-2xl"} text-white`}>{t(item.title)}</Text>
+            <Text className="mt-1 font-poppins text-xs text-white/80">{t(item.subtitle)}</Text>
           </View>
         )}
       />

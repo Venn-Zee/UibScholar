@@ -1,4 +1,5 @@
 import { Button } from "@/src/components/ui/Button";
+import { useT } from "@/src/context/language";
 import { useSaved } from "@/src/context/saved";
 import { researches } from "@/src/data/research";
 import { abbreviateJournalIndex, formatAuthorList, formatCitationAuthor, indexLabel } from "@/src/lib/format";
@@ -33,6 +34,7 @@ export default function PaperDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { saved, toggleSave } = useSaved();
+  const { t, formatDate } = useT();
   const [tab, setTab] = useState<Tab>("ringkasan");
 
   const item = researches.find((r) => r.id === id);
@@ -40,7 +42,7 @@ export default function PaperDetail() {
   if (!item) {
     return (
       <SafeAreaView className="flex-1 items-center justify-center bg-surface">
-        <Text className="font-poppins text-muted">Penelitian tidak ditemukan</Text>
+        <Text className="font-poppins text-muted">{t("Penelitian tidak ditemukan")}</Text>
       </SafeAreaView>
     );
   }
@@ -103,13 +105,13 @@ export default function PaperDetail() {
 
         <View className="mt-3 flex-row items-center gap-1.5 px-6">
           <Calendar size={12} color="#7A8494" />
-          <Text className="font-poppins text-[11px] text-muted">{item.publishedAt}</Text>
+          <Text className="font-poppins text-[11px] text-muted">{formatDate(item.publishedAt)}</Text>
         </View>
 
         <View className="mt-4 flex-row px-6">
-          <Stat value={item.views} label="Dilihat" />
-          <Stat value={item.authorCitations} label="Sitasi Penelitian" />
-          <Stat value={item.citations} label="Sitasi" />
+          <Stat value={item.views} label={t("Dilihat")} />
+          <Stat value={item.authorCitations} label={t("Sitasi Penelitian")} />
+          <Stat value={item.citations} label={t("Sitasi")} />
         </View>
 
         <View className="mt-5 flex-row border-b border-line">
@@ -119,7 +121,7 @@ export default function PaperDetail() {
               onPress={() => setTab(key)}
               className={`flex-1 items-center py-3 ${tab === key ? "border-b-2 border-primary" : ""}`}
             >
-              <Text className={`font-poppins-semibold text-sm ${tab === key ? "text-primary" : "text-muted"}`}>{label}</Text>
+              <Text className={`font-poppins-semibold text-sm ${tab === key ? "text-primary" : "text-muted"}`}>{t(label)}</Text>
             </Pressable>
           ))}
         </View>
@@ -127,30 +129,30 @@ export default function PaperDetail() {
         <View className="m-5 rounded-2xl border border-line bg-white p-5">
           {tab === "ringkasan" ? (
             <>
-              <Text className="font-poppins-bold text-lg text-primary">Ringkasan</Text>
+              <Text className="font-poppins-bold text-lg text-primary">{t("Ringkasan")}</Text>
               <Text className="mt-2 font-poppins text-sm leading-6 text-muted">{item.abstract}</Text>
-              <Text className="mb-2 mt-5 font-poppins-bold text-lg text-primary">Kata Kunci</Text>
+              <Text className="mb-2 mt-5 font-poppins-bold text-lg text-primary">{t("Kata Kunci")}</Text>
               <View className="flex-row flex-wrap gap-2">
                 {item.keywords.map((k) => (
                   <View key={k} className="rounded-full bg-info-bg px-3 py-1">
-                    <Text className="font-poppins-medium text-[11px] uppercase text-info">{k}</Text>
+                    <Text className="font-poppins-medium text-[11px] uppercase text-info">{t(k)}</Text>
                   </View>
                 ))}
               </View>
             </>
           ) : (
             <>
-              <Text className="mb-2 font-poppins-bold text-lg text-primary">Informasi Umum</Text>
-              <InfoRow label="Penulis" value={formatAuthorList(item.author, item.authors)} />
-              <InfoRow label="Indexing Jurnal" value={indexLabel(item.journalIndex)} />
-              <InfoRow label="Jurnal" value={item.journal} />
-              <InfoRow label="Tahun Terbit" value={String(item.year)} />
-              <InfoRow label="Program Studi" value={item.studyProgram} />
-              <InfoRow label="Metode" value={item.method} />
-              <InfoRow label="Volume" value={item.volume} />
-              <InfoRow label="Issue" value={item.issue} />
-              <InfoRow label="Halaman di Issue" value={item.pageRange} />
-              <InfoRow label="Bahasa" value={item.language} />
+              <Text className="mb-2 font-poppins-bold text-lg text-primary">{t("Informasi Umum")}</Text>
+              <InfoRow label={t("Penulis")} value={formatAuthorList(item.author, item.authors)} />
+              <InfoRow label={t("Indeks Jurnal")} value={indexLabel(item.journalIndex)} />
+              <InfoRow label={t("Jurnal")} value={item.journal} />
+              <InfoRow label={t("Tahun Terbit")} value={String(item.year)} />
+              <InfoRow label={t("Program Studi")} value={t(item.studyProgram)} />
+              <InfoRow label={t("Metode")} value={t(item.method)} />
+              <InfoRow label={t("Volume")} value={item.volume} />
+              <InfoRow label={t("Nomor Terbitan")} value={item.issue} />
+              <InfoRow label={t("Halaman di Nomor Terbitan")} value={item.pageRange} />
+              <InfoRow label={t("Bahasa")} value={t(item.language)} />
             </>
           )}
         </View>
@@ -170,7 +172,7 @@ export default function PaperDetail() {
           <ExternalLink size={18} color="#1F3F6E" />
         </Pressable>
         <View className="flex-1">
-          <Button label="Bandingkan Jurnal" onPress={() => router.push({ pathname: "/compare", params: { a: item.id } })} />
+          <Button label={t("Bandingkan Jurnal")} onPress={() => router.push({ pathname: "/compare", params: { a: item.id } })} />
         </View>
       </View>
     </SafeAreaView>

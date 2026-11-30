@@ -1,6 +1,7 @@
+import { useT } from "@/src/context/language";
 import { abbreviateJournalIndex, formatCitationAuthor, indexLabel } from "@/src/lib/format";
 import { Research } from "@/src/types/research";
-import { Award, Bookmark, BookOpen, Building2, User } from "lucide-react-native";
+import { Award, Bookmark, BookOpen, Building2, Check, User } from "lucide-react-native";
 import { Pressable, Text, View } from "react-native";
 
 type Props = {
@@ -8,6 +9,10 @@ type Props = {
   saved?: boolean;
   onToggleSave?: () => void;
   onPress?: () => void;
+  selectable?: boolean;
+  selected?: boolean;
+  onToggleSelect?: () => void;
+  onLongPress?: () => void;
 };
 
 /** Warna latar kotak index berdasarkan tier */
@@ -20,15 +25,28 @@ function indexBgColor(journalIndex: string): string {
   return "#4A80C4";
 }
 
-export function ResearchCard({ item, saved = false, onToggleSave, onPress }: Props) {
+export function ResearchCard({
+  item,
+  saved = false,
+  onToggleSave,
+  onPress,
+  selectable = false,
+  selected = false,
+  onToggleSelect,
+  onLongPress,
+}: Props) {
+  const { formatDate } = useT();
   const authorCitation = formatCitationAuthor(item.author, item.authors);
   const abbrev = item.journalIndex ? abbreviateJournalIndex(item.journalIndex) : "–";
   const bgColor = item.journalIndex ? indexBgColor(item.journalIndex) : "#4A80C4";
 
   return (
     <Pressable
-      onPress={onPress}
-      className="grow flex-row gap-3 rounded-2xl border border-line bg-white p-3.5 shadow-sm active:opacity-90"
+      onPress={selectable ? onToggleSelect : onPress}
+      onLongPress={onLongPress}
+      className={`grow flex-row gap-3 rounded-2xl border p-3.5 shadow-sm active:opacity-90 ${
+        selectable && selected ? "border-primary bg-[#F4F8FD]" : "border-line bg-white"
+      }`}
     >
       {/* Kotak Index Jurnal */}
       <View
@@ -50,14 +68,26 @@ export function ResearchCard({ item, saved = false, onToggleSave, onPress }: Pro
           >
             {item.title}
           </Text>
-          {onToggleSave && (
-            <Pressable onPress={onToggleSave} hitSlop={10} className="p-0.5">
-              <Bookmark
-                size={19}
-                color={saved ? "#F5B301" : "#9AA3B2"}
-                fill={saved ? "#F5B301" : "transparent"}
-              />
+          {selectable ? (
+            <Pressable onPress={onToggleSelect} hitSlop={10} className="p-0.5">
+              <View
+                className={`h-5 w-5 items-center justify-center rounded border-2 ${
+                  selected ? "border-primary bg-primary" : "border-field bg-white"
+                }`}
+              >
+                {selected && <Check size={12} color="#FFFFFF" strokeWidth={3} />}
+              </View>
             </Pressable>
+          ) : (
+            onToggleSave && (
+              <Pressable onPress={onToggleSave} hitSlop={10} className="p-0.5">
+                <Bookmark
+                  size={19}
+                  color={saved ? "#F5B301" : "#9AA3B2"}
+                  fill={saved ? "#F5B301" : "transparent"}
+                />
+              </Pressable>
+            )
           )}
         </View>
 
@@ -95,7 +125,7 @@ export function ResearchCard({ item, saved = false, onToggleSave, onPress }: Pro
 
         {/* Tanggal Publikasi */}
         <View className="mt-2 border-t border-line/40 pt-1.5">
-          <Text className="font-poppins text-[10px] text-muted">{item.publishedAt}</Text>
+          <Text className="font-poppins text-[10px] text-muted">{formatDate(item.publishedAt)}</Text>
         </View>
       </View>
     </Pressable>

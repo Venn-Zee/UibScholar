@@ -1,6 +1,8 @@
 import { LogoutDialog } from "@/src/components/ui/LogoutDialog";
 import { ScreenHeader } from "@/src/components/ui/ScreenHeader";
+import { Select } from "@/src/components/ui/Select";
 import { useAuth } from "@/src/context/auth";
+import { useT } from "@/src/context/language";
 import { useRouter } from "expo-router";
 import { ChevronRight, FileText, LogOut, Pencil } from "lucide-react-native";
 import { ReactNode, useState } from "react";
@@ -21,6 +23,7 @@ export default function SettingsScreen() {
   const router = useRouter();
   const { user, logout } = useAuth();
   const [showLogout, setShowLogout] = useState(false);
+  const { t, language, setLanguage } = useT();
 
   async function handleLogout() {
     const currentRole = user?.role;
@@ -36,13 +39,22 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-surface">
-      <ScreenHeader title="Pengaturan" />
-      <View className="mx-5 mt-2 overflow-hidden rounded-2xl bg-white">
-        <Row icon={<Pencil size={18} color="#1F3F6E" />} label="Edit Profil" onPress={() => router.push("/edit-profile")} />
-        <Row icon={<FileText size={18} color="#1F3F6E" />} label="Syarat & Ketentuan" onPress={() => router.push("/terms")} />
+      <ScreenHeader title={t("Pengaturan")} />
+      <View className="mx-5 mt-2 rounded-2xl bg-white p-4">
+        <Select
+          label={t("Bahasa")}
+          value={language === "en" ? "English" : "Bahasa Indonesia"}
+          options={["Bahasa Indonesia", "English"]}
+          allowAll={false}
+          onChange={(v) => setLanguage(v === "English" ? "en" : "id")}
+        />
+      </View>
+      <View className="mx-5 mt-3 overflow-hidden rounded-2xl bg-white">
+        <Row icon={<Pencil size={18} color="#1F3F6E" />} label={t("Edit Profil")} onPress={() => router.push("/edit-profile")} />
+        <Row icon={<FileText size={18} color="#1F3F6E" />} label={t("Syarat & Ketentuan")} onPress={() => router.push("/terms")} />
         <Row
           icon={<LogOut size={18} color="#DC2626" />}
-          label="Keluar"
+          label={t("Keluar")}
           danger
           onPress={() => setShowLogout(true)}
         />

@@ -1,4 +1,5 @@
 import { ResearchCard } from "@/src/components/ResearchCard";
+import { useT } from "@/src/context/language";
 import { useSaved } from "@/src/context/saved";
 import { researches } from "@/src/data/research";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -57,6 +58,7 @@ function getRole(fullName: string): string {
 export default function ResearcherProfile() {
   const { name } = useLocalSearchParams<{ name: string }>();
   const router = useRouter();
+  const { t } = useT();
   const insets = useSafeAreaInsets();
   const { saved, toggleSave } = useSaved();
 
@@ -143,13 +145,13 @@ export default function ResearcherProfile() {
             {/* Verified Badge */}
             <View className="mt-1.5 flex-row items-center gap-1 self-center rounded-full bg-[#22C55E] px-2.5 py-0.5">
               <Check size={11} color="#FFFFFF" strokeWidth={3} />
-              <Text className="font-poppins-semibold text-[11px] text-white">Verified</Text>
+              <Text className="font-poppins-semibold text-[11px] text-white">{t("Terverifikasi")}</Text>
             </View>
 
             {/* Program & Institution */}
             <View className="mt-2 items-center">
               <Text className="text-center font-poppins text-xs text-muted">
-                {first?.studyProgram || "Sistem Informasi"}
+                {t(first?.studyProgram || "Sistem Informasi")}
               </Text>
               <Text className="mt-0.5 text-center font-poppins text-xs text-muted">
                 {first?.institution || "Universitas Internasional Batam"}
@@ -160,17 +162,17 @@ export default function ResearcherProfile() {
             <View className="mt-5 flex-row items-center justify-around rounded-2xl bg-surface/40 py-2.5 px-3">
               <View className="flex-1 items-center">
                 <Text className="font-poppins-bold text-base text-primary">{hIndex}</Text>
-                <Text className="mt-0.5 font-poppins text-[10px] text-muted">H-Index</Text>
+                <Text className="mt-0.5 font-poppins text-[10px] text-muted">{t("H-Index")}</Text>
               </View>
               <View style={{ height: 28, width: 1, backgroundColor: "#D1D5DB" }} />
               <View className="flex-1 items-center">
                 <Text className="font-poppins-bold text-base text-primary">{authorCitations}</Text>
-                <Text className="mt-0.5 font-poppins text-[10px] text-muted">Sitasi Penelitian</Text>
+                <Text className="mt-0.5 font-poppins text-[10px] text-muted">{t("Sitasi Penelitian")}</Text>
               </View>
               <View style={{ height: 28, width: 1, backgroundColor: "#D1D5DB" }} />
               <View className="flex-1 items-center">
                 <Text className="font-poppins-bold text-base text-primary">{publicationCount}</Text>
-                <Text className="mt-0.5 font-poppins text-[10px] text-muted">Publikasi</Text>
+                <Text className="mt-0.5 font-poppins text-[10px] text-muted">{t("Publikasi")}</Text>
               </View>
             </View>
 
@@ -189,7 +191,7 @@ export default function ResearcherProfile() {
                       : "font-poppins-medium text-muted"
                   }`}
                 >
-                  Publikasi
+                  {t("Publikasi")}
                 </Text>
               </Pressable>
 
@@ -206,7 +208,7 @@ export default function ResearcherProfile() {
                       : "font-poppins-medium text-muted"
                   }`}
                 >
-                  Tentang
+                  {t("Tentang")}
                 </Text>
               </Pressable>
             </View>
@@ -221,7 +223,7 @@ export default function ResearcherProfile() {
                     <TextInput
                       value={searchQuery}
                       onChangeText={setSearchQuery}
-                      placeholder="Cari penelitian"
+                      placeholder={t("Cari penelitian")}
                       placeholderTextColor="#9AA3B2"
                       className="flex-1 font-poppins text-sm text-primary"
                     />
@@ -242,7 +244,7 @@ export default function ResearcherProfile() {
                 {filteredItems.length === 0 ? (
                   <View className="items-center py-12">
                     <Text className="font-poppins text-sm text-muted">
-                      Tidak ada penelitian yang ditemukan.
+                      {t("Tidak ada penelitian yang ditemukan.")}
                     </Text>
                   </View>
                 ) : (
@@ -269,14 +271,14 @@ export default function ResearcherProfile() {
             {activeTab === "tentang" && (
               <View className="pt-5 pb-8">
                 <Text className="mb-4 font-poppins-bold text-base text-primary">
-                  Informasi Umum
+                  {t("Informasi Umum")}
                 </Text>
 
                 <View>
                   {/* Row: Nama Lengkap */}
                   <View style={{ flexDirection: "row", alignItems: "center", paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#F0F0F0" }}>
                     <Text style={{ width: 130 }} className="font-poppins text-sm text-[#7A8494]">
-                      Nama Lengkap
+                      {t("Nama Lengkap")}
                     </Text>
                     <Text style={{ flex: 1 }} className="font-poppins-medium text-sm text-primary">
                       {cleanName}
@@ -285,43 +287,43 @@ export default function ResearcherProfile() {
 
                   {/* Row: Peran */}
                   <View style={{ flexDirection: "row", alignItems: "center", paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#F0F0F0" }}>
-                    <Text style={{ width: 130 }} className="font-poppins text-sm text-[#7A8494]">Peran</Text>
+                    <Text style={{ width: 130 }} className="font-poppins text-sm text-[#7A8494]">{t("Peran")}</Text>
                     <Text style={{ flex: 1 }} className="font-poppins-medium text-sm text-primary">
-                      {role}
+                      {t(role)}
                     </Text>
                   </View>
 
                   {/* Row: Program Studi */}
                   <View style={{ flexDirection: "row", alignItems: "center", paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#F0F0F0" }}>
                     <Text style={{ width: 130 }} className="font-poppins text-sm text-[#7A8494]">
-                      Program Studi
+                      {t("Program Studi")}
                     </Text>
                     <Text style={{ flex: 1 }} className="font-poppins-medium text-sm text-primary">
-                      {first?.studyProgram || "Sistem Informasi"}
+                      {t(first?.studyProgram || "Sistem Informasi")}
                     </Text>
                   </View>
 
                   {/* Row: Fakultas */}
                   <View style={{ flexDirection: "row", alignItems: "center", paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#F0F0F0" }}>
-                    <Text style={{ width: 130 }} className="font-poppins text-sm text-[#7A8494]">Fakultas</Text>
+                    <Text style={{ width: 130 }} className="font-poppins text-sm text-[#7A8494]">{t("Fakultas")}</Text>
                     <Text style={{ flex: 1 }} className="font-poppins-medium text-sm text-primary">
-                      {faculty}
+                      {t(faculty)}
                     </Text>
                   </View>
 
                   {/* Row: Email */}
                   <View style={{ flexDirection: "row", alignItems: "center", paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#F0F0F0" }}>
-                    <Text style={{ width: 130 }} className="font-poppins text-sm text-[#7A8494]">Email</Text>
+                    <Text style={{ width: 130 }} className="font-poppins text-sm text-[#7A8494]">{t("Email")}</Text>
                     <Text style={{ flex: 1 }} className="font-poppins-medium text-sm text-muted">...</Text>
                   </View>
 
                   {/* Row: Status */}
                   <View style={{ flexDirection: "row", alignItems: "center", paddingVertical: 10 }}>
-                    <Text style={{ width: 130 }} className="font-poppins text-sm text-[#7A8494]">Status</Text>
+                    <Text style={{ width: 130 }} className="font-poppins text-sm text-[#7A8494]">{t("Status")}</Text>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "#22C55E", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 }}>
                       <Check size={11} color="#FFFFFF" strokeWidth={3} />
                       <Text style={{ color: "#FFFFFF", fontSize: 11 }} className="font-poppins-semibold">
-                        Verified
+                        {t("Terverifikasi")}
                       </Text>
                     </View>
                   </View>

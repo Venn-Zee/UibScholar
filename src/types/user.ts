@@ -7,6 +7,7 @@ export type User = {
   identifier: string; // NUPTK/NIDN, NPM, atau email
   email: string;
   studyProgram: string;
+  scholarId?: string;
   approvalStatus: "pending" | "approved" | "rejected";
 };
 

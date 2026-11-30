@@ -1,6 +1,7 @@
 import { LogOut, X } from "lucide-react-native";
 import { Modal, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useT } from "@/src/context/language";
 
 interface Props {
   visible: boolean;
@@ -10,6 +11,7 @@ interface Props {
 
 export function LogoutDialog({ visible, onCancel, onConfirm }: Props) {
   const insets = useSafeAreaInsets();
+  const { t } = useT();
 
   return (
     <Modal
@@ -35,12 +37,12 @@ export function LogoutDialog({ visible, onCancel, onConfirm }: Props) {
 
           {/* Title */}
           <Text className="font-poppins-bold text-lg text-primary" style={{ marginBottom: 8 }}>
-            Keluar Akun
+            {t("Keluar Akun")}
           </Text>
 
           {/* Body */}
           <Text className="font-poppins text-sm text-muted" style={{ textAlign: "center", marginBottom: 24, lineHeight: 20 }}>
-            Apakah Anda yakin ingin keluar dari akun ini?
+            {t("Apakah Anda yakin ingin keluar dari akun ini?")}
           </Text>
 
           {/* Buttons */}
@@ -59,7 +61,7 @@ export function LogoutDialog({ visible, onCancel, onConfirm }: Props) {
               }}
               className="active:opacity-70"
             >
-              <Text className="font-poppins-semibold text-sm text-primary">Batal</Text>
+              <Text className="font-poppins-semibold text-sm text-primary">{t("Batal")}</Text>
             </Pressable>
 
             {/* Keluar */}
@@ -75,7 +77,7 @@ export function LogoutDialog({ visible, onCancel, onConfirm }: Props) {
               }}
               className="active:opacity-80"
             >
-              <Text className="font-poppins-semibold text-sm text-white">Ya, Keluar</Text>
+              <Text className="font-poppins-semibold text-sm text-white">{t("Ya, Keluar")}</Text>
             </Pressable>
           </View>
         </Pressable>

@@ -1,5 +1,7 @@
 
+import { tr } from "@/src/context/language";
 import { Role, User } from "@/src/types/user";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Linking from "expo-linking";
 import { router } from "expo-router";
 import { supabase } from "@/src/lib/supabase";
@@ -36,7 +38,7 @@ type AuthValue = {
   login: (input: LoginInput) => Promise<void>;
   register: (input: RegisterInput) => Promise<void>;
   updateProfile: (
-    patch: Partial<Pick<User, "name" | "email" | "studyProgram">>
+    patch: Partial<Pick<User, "name" | "email" | "studyProgram" | "scholarId">>
   ) => Promise<void>;
   logout: () => Promise<void>;
 };
@@ -95,6 +97,35 @@ async function loadProfile(
     name: string;
   } | null;
 
+  // Muat Scholar ID secara aman (kolom DB opsional -> user_metadata -> AsyncStorage).
+  let scholarId =
+    typeof session.user.user_metadata?.scholar_id === "string"
+      ? session.user.user_metadata.scholar_id
+      : undefined;
+
+  try {
+    const { data: extra } = await supabase
+      .from("profiles")
+      .select("scholar_id")
+      .eq("id", session.user.id)
+      .maybeSingle();
+
+    if (extra && typeof (extra as { scholar_id?: unknown }).scholar_id === "string") {
+      scholarId = (extra as { scholar_id: string }).scholar_id;
+    }
+  } catch {
+    // Kolom scholar_id mungkin belum tersedia di DB; gunakan metadata / penyimpanan lokal.
+  }
+
+  if (!scholarId) {
+    try {
+      const local = await AsyncStorage.getItem(`uibscholar-scholar-id:${session.user.id}`);
+      if (local) scholarId = local;
+    } catch {
+      // Abaikan jika penyimpanan lokal gagal diakses.
+    }
+  }
+
   return {
     name: data.full_name ?? "",
     role: roleFromDb(data.role),
@@ -105,6 +136,7 @@ async function loadProfile(
       "",
     email: data.email ?? session.user.email ?? "",
     studyProgram: program?.name ?? "",
+    scholarId: scholarId || undefined,
     approvalStatus:
       data.approval_status ??
       (data.role === "umum" ? "approved" : "pending"),
@@ -314,7 +346,7 @@ export function AuthProvider({
   }: LoginInput) => {
     if (!identifier.trim() || !password) {
       throw new Error(
-        "Periksa identitas dan password."
+        tr("Periksa identitas dan kata sandi.")
       );
     }
 
@@ -335,14 +367,14 @@ export function AuthProvider({
       console.error("LOGIN FUNCTION ERROR:", error);
 
       throw new Error(
-        "Layanan login tidak dapat dihubungi. Silakan coba kembali."
+        tr("Layanan masuk tidak dapat dihubungi. Silakan coba kembali.")
       );
     }
 
     if (!data?.ok) {
       const loginError = new Error(
         data?.message ??
-          "Login gagal. Periksa kembali data kamu."
+          tr("Gagal masuk. Periksa kembali data kamu.")
       ) as LoginResultError;
 
       loginError.code = data?.code;
@@ -363,7 +395,7 @@ export function AuthProvider({
       !data.refresh_token
     ) {
       throw new Error(
-        "Sesi login tidak berhasil diterima."
+        tr("Sesi masuk tidak berhasil diterima.")
       );
     }
 
@@ -380,7 +412,7 @@ export function AuthProvider({
 
     if (!sessionData.session) {
       throw new Error(
-        "Sesi login tidak ditemukan."
+        tr("Sesi masuk tidak ditemukan.")
       );
     }
 
@@ -392,7 +424,7 @@ export function AuthProvider({
       await supabase.auth.signOut();
 
       throw new Error(
-        "Profil tidak ditemukan. Silakan hubungi administrator."
+        tr("Profil tidak ditemukan. Silakan hubungi administrator.")
       );
     }
 
@@ -400,7 +432,7 @@ export function AuthProvider({
       await supabase.auth.signOut();
 
       throw new Error(
-        "Role akun tidak sesuai pilihan."
+        tr("Peran akun tidak sesuai pilihan.")
       );
     }
 
@@ -429,23 +461,23 @@ export function AuthProvider({
       identifier.trim();
 
     if (!name.trim()) {
-      throw new Error("Nama lengkap wajib diisi.");
+      throw new Error(tr("Nama lengkap wajib diisi."));
     }
 
     if (!normalizedEmail) {
-      throw new Error("Email wajib diisi.");
+      throw new Error(tr("Email wajib diisi."));
     }
 
     if (
       role !== "Umum" &&
       !normalizedIdentifier
     ) {
-      throw new Error("NPM/NIDN wajib diisi.");
+      throw new Error(tr("NPM/NIDN wajib diisi."));
     }
 
     if (password.length < 8) {
       throw new Error(
-        "Password minimal 8 karakter."
+        tr("Kata sandi minimal 8 karakter.")
       );
     }
 
@@ -476,7 +508,14 @@ export function AuthProvider({
         },
       });
 
-    if (error) throw error;
+    if (error) {
+      // Pesan error Supabase yang sudah pasti diterjemahkan.
+      if (/already registered/i.test(error.message)) {
+        throw new Error(tr("Email sudah terdaftar."));
+      }
+
+      throw error;
+    }
 
     // Jika Supabase langsung memberikan session,
     // muat profil dan navigasikan sesuai approval.
@@ -507,7 +546,7 @@ export function AuthProvider({
 
       if (!authData.user) {
         throw new Error(
-          "Sesi login tidak ditemukan."
+          tr("Sesi masuk tidak ditemukan.")
         );
       }
 
@@ -521,16 +560,46 @@ export function AuthProvider({
         updates.email = patch.email;
       }
 
-      const { error } = await supabase
-        .from("profiles")
-        .update(updates)
-        .eq("id", authData.user.id);
+      if (Object.keys(updates).length > 0) {
+        const { error } = await supabase
+          .from("profiles")
+          .update(updates)
+          .eq("id", authData.user.id);
 
-      if (error) throw error;
+        if (error) throw error;
+      }
+
+      if (patch.scholarId !== undefined) {
+        const cleanedScholarId = patch.scholarId.trim();
+
+        await AsyncStorage.setItem(
+          `uibscholar-scholar-id:${authData.user.id}`,
+          cleanedScholarId
+        ).catch(() => {});
+
+        await supabase.auth
+          .updateUser({
+            data: { scholar_id: cleanedScholarId || null },
+          })
+          .catch(() => {});
+
+        try {
+          await supabase
+            .from("profiles")
+            .update({ scholar_id: cleanedScholarId || null })
+            .eq("id", authData.user.id);
+        } catch {
+          // Abaikan bila kolom scholar_id belum dibuat di tabel profiles.
+        }
+      }
 
       setUser({
         ...user,
         ...patch,
+        scholarId:
+          patch.scholarId !== undefined
+            ? patch.scholarId.trim() || undefined
+            : user.scholarId,
       });
     };
 

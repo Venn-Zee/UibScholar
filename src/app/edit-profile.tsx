@@ -3,7 +3,9 @@ import { Input } from "@/src/components/ui/Input";
 import { ScreenHeader } from "@/src/components/ui/ScreenHeader";
 import { Select } from "@/src/components/ui/Select";
 import { useAuth } from "@/src/context/auth";
+import { useT } from "@/src/context/language";
 import { STUDY_PROGRAMS } from "@/src/data/programs";
+import { parseScholarId } from "@/src/lib/format";
 import { IDENTIFIER_LABEL } from "@/src/types/user";
 import { useRouter } from "expo-router";
 import { Lock } from "lucide-react-native";
@@ -25,37 +27,54 @@ function LockedField({ label, value }: { label: string; value: string }) {
 
 export default function EditProfile() {
   const router = useRouter();
+  const { t } = useT();
   const { user, updateProfile } = useAuth();
   const [name, setName] = useState(user?.name ?? "");
   const [email, setEmail] = useState(user?.email ?? "");
   const [program, setProgram] = useState<string | undefined>(user?.studyProgram || undefined);
+  const [scholarId, setScholarId] = useState(user?.scholarId ?? "");
 
   if (!user) return null;
 
   return (
     <SafeAreaView className="flex-1 bg-white">
-      <ScreenHeader title="Edit Profil" />
+      <ScreenHeader title={t("Edit Profil")} />
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1">
         <ScrollView contentContainerClassName="gap-4 px-5 pb-10" keyboardShouldPersistTaps="handled">
           <View>
-            <Text className="mb-1.5 font-poppins-semibold text-sm text-primary">Nama</Text>
-            <Input placeholder="Nama lengkap" value={name} onChangeText={setName} />
+            <Text className="mb-1.5 font-poppins-semibold text-sm text-primary">{t("Nama")}</Text>
+            <Input placeholder={t("Nama lengkap")} value={name} onChangeText={setName} />
           </View>
           <View>
             <Text className="mb-1.5 font-poppins-semibold text-sm text-primary">Email</Text>
-            <Input placeholder="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
+            <Input placeholder={t("Email")} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
           </View>
-          <Select label="Program Studi" value={program} options={STUDY_PROGRAMS} onChange={setProgram} placeholder="Pilih program studi" allowAll={false} />
+          <Select label={t("Program Studi")} value={program} options={STUDY_PROGRAMS} onChange={setProgram} placeholder={t("Pilih program studi")} allowAll={false} />
+          <View>
+            <Text className="mb-1.5 font-poppins-semibold text-sm text-primary">{t("ID Google Scholar")}</Text>
+            <Input
+              placeholder={t("Contoh: A1B2C3D4E5F6 atau tautan Scholar")}
+              value={scholarId}
+              onChangeText={setScholarId}
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+          </View>
 
           {/* Role dan identitas terkunci (DEC-08): hanya bisa diubah lewat server/admin. */}
-          <LockedField label="Role" value={user.role} />
-          <LockedField label={IDENTIFIER_LABEL[user.role]} value={user.identifier} />
+          <LockedField label={t("Peran")} value={t(user.role)} />
+          <LockedField label={t(IDENTIFIER_LABEL[user.role])} value={user.identifier} />
 
           <View className="mt-2">
             <Button
-              label="Simpan"
-              onPress={() => {
-                updateProfile({ name: name.trim() || user.name, email: email.trim(), studyProgram: program ?? "" });
+              label={t("Simpan")}
+              onPress={async () => {
+                await updateProfile({
+                  name: name.trim() || user.name,
+                  email: email.trim(),
+                  studyProgram: program ?? "",
+                  scholarId: parseScholarId(scholarId),
+                });
                 router.back();
               }}
             />

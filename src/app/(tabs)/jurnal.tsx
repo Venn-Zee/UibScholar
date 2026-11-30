@@ -1,4 +1,5 @@
 import { ScreenHeader } from "@/src/components/ui/ScreenHeader";
+import { useT } from "@/src/context/language";
 import { Journal } from "@/src/data/journals";
 import { researches } from "@/src/data/research";
 import { useResponsive } from "@/src/hooks/use-responsive";
@@ -23,6 +24,7 @@ function indexColor(index: string): string {
 
 export default function JurnalList() {
   const router = useRouter();
+  const { t } = useT();
   const { columns, gridItemWidth, gridGap } = useResponsive();
   const [list, setList] = useState<Journal[]>([]);
   const [query, setQuery] = useState("");
@@ -47,13 +49,13 @@ export default function JurnalList() {
 
   return (
     <SafeAreaView className="flex-1 bg-surface" edges={["top"]}>
-      <ScreenHeader title="Daftar Jurnal" hideBack />
+      <ScreenHeader title={t("Daftar Jurnal")} hideBack />
       <View className="mx-5 mb-3 h-12 flex-row items-center gap-2 rounded-full border border-field bg-white px-4">
         <Search size={18} color="#1F3F6E" />
         <TextInput
           value={query}
           onChangeText={setQuery}
-          placeholder="Cari jurnal, penerbit, atau topik..."
+          placeholder={t("Cari jurnal, penerbit, atau topik...")}
           placeholderTextColor="#9AA3B2"
           className="flex-1 font-poppins text-sm text-primary"
         />
@@ -66,7 +68,7 @@ export default function JurnalList() {
             onPress={() => setGroup(g)}
             className={`rounded-full border px-4 py-1.5 ${group === g ? "border-primary bg-primary" : "border-line bg-white"}`}
           >
-            <Text className={`font-poppins-medium text-xs ${group === g ? "text-white" : "text-muted"}`}>{g}</Text>
+            <Text className={`font-poppins-medium text-xs ${group === g ? "text-white" : "text-muted"}`}>{t(g)}</Text>
           </Pressable>
         ))}
       </View>
@@ -96,7 +98,7 @@ export default function JurnalList() {
                       {item.name}
                     </Text>
                     <Text className="font-poppins text-[11px] text-muted">
-                      {indexLabel(item.index)} · {item.scope}
+                      {indexLabel(item.index)} · {t(item.scope)}
                     </Text>
                   </View>
                 </View>
@@ -105,13 +107,13 @@ export default function JurnalList() {
                   {item.publisher}
                 </Text>
                 <Text className="font-poppins text-[11px] text-muted">
-                  {item.frequency} · {item.accessType} · {count} publikasi di aplikasi
+                  {t(item.frequency)} · {t(item.accessType)} · {t("{n} publikasi di aplikasi", { n: count })}
                 </Text>
 
                 <View className="mt-2 flex-row flex-wrap gap-1.5">
-                  {item.topics.slice(0, 4).map((t) => (
-                    <View key={t} className="rounded-full bg-[#E8F1FD] px-2 py-0.5">
-                      <Text className="font-poppins text-[9px] text-[#1A6FE0]">{t}</Text>
+                  {item.topics.slice(0, 4).map((topic) => (
+                    <View key={topic} className="rounded-full bg-[#E8F1FD] px-2 py-0.5">
+                      <Text className="font-poppins text-[9px] text-[#1A6FE0]">{topic}</Text>
                     </View>
                   ))}
                 </View>
@@ -121,14 +123,14 @@ export default function JurnalList() {
                   className="mt-3 flex-row items-center justify-center gap-1.5 self-start rounded-lg border border-primary px-3 py-1.5 active:opacity-80"
                 >
                   <GitCompare size={13} color="#1F3F6E" />
-                  <Text className="font-poppins-semibold text-[11px] text-primary">Bandingkan Jurnal</Text>
+                  <Text className="font-poppins-semibold text-[11px] text-primary">{t("Bandingkan Jurnal")}</Text>
                 </Pressable>
               </View>
             </View>
           );
         }}
         ListEmptyComponent={
-          <Text className="mt-10 text-center font-poppins text-sm text-muted">Jurnal tidak ditemukan.</Text>
+          <Text className="mt-10 text-center font-poppins text-sm text-muted">{t("Jurnal tidak ditemukan.")}</Text>
         }
       />
     </SafeAreaView>

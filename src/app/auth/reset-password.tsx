@@ -1,4 +1,5 @@
 
+import { useT } from "@/src/context/language";
 import { Button } from "@/src/components/ui/Button";
 import { Image } from "@/src/components/ui/Image";
 import { Input } from "@/src/components/ui/Input";
@@ -50,6 +51,7 @@ function normalizeRole(value: string): Role {
 export default function ResetPassword() {
   const router = useRouter();
   const { authPadding } = useResponsive();
+  const { t } = useT();
 
   const params = useLocalSearchParams<ResetParams>();
 
@@ -78,23 +80,23 @@ export default function ResetPassword() {
 
   const passwordChecks = [
     {
-      label: "Minimal 8 karakter",
+      label: t("Minimal 8 karakter"),
       valid: password.length >= 8,
     },
     {
-      label: "Huruf kapital (A-Z)",
+      label: t("Huruf kapital (A-Z)"),
       valid: /[A-Z]/.test(password),
     },
     {
-      label: "Huruf kecil (a-z)",
+      label: t("Huruf kecil (a-z)"),
       valid: /[a-z]/.test(password),
     },
     {
-      label: "Angka (0-9)",
+      label: t("Angka (0-9)"),
       valid: /[0-9]/.test(password),
     },
     {
-      label: "Karakter khusus (!@#$%)",
+      label: t("Karakter khusus (!@#$%)"),
       valid: /[^A-Za-z0-9]/.test(password),
     },
   ];
@@ -120,7 +122,7 @@ export default function ResetPassword() {
     if (!tokenHash || tokenType !== "recovery") {
       setInvalidToken(true);
       setError(
-        "Tautan reset tidak valid. Silakan minta tautan baru."
+        t("Tautan reset tidak valid. Silakan minta tautan baru.")
       );
       return;
     }
@@ -141,7 +143,7 @@ export default function ResetPassword() {
 
       if (!data.session) {
         throw new Error(
-          "Sesi pemulihan tidak berhasil dibuat."
+          t("Sesi pemulihan tidak berhasil dibuat.")
         );
       }
 
@@ -170,7 +172,7 @@ export default function ResetPassword() {
       setError(
         e instanceof Error
           ? e.message
-          : "Tautan tidak valid atau sudah digunakan."
+          : t("Tautan tidak valid atau sudah digunakan.")
       );
     } finally {
       setVerifying(false);
@@ -182,21 +184,21 @@ export default function ResetPassword() {
 
     if (!isPasswordValid) {
       setError(
-        "Password belum memenuhi semua persyaratan."
+        t("Kata sandi belum memenuhi semua persyaratan.")
       );
       return;
     }
 
     if (!isConfirmValid) {
       setError(
-        "Konfirmasi password tidak sesuai."
+        t("Konfirmasi kata sandi tidak sesuai.")
       );
       return;
     }
 
     if (!recoveryReady) {
       setError(
-        "Sesi pemulihan tidak tersedia. Silakan minta tautan baru."
+        t("Sesi pemulihan tidak tersedia. Silakan minta tautan baru.")
       );
       return;
     }
@@ -229,7 +231,7 @@ export default function ResetPassword() {
       setError(
         e instanceof Error
           ? e.message
-          : "Gagal memperbarui password."
+          : t("Gagal memperbarui kata sandi.")
       );
     } finally {
       setSaving(false);
@@ -277,7 +279,7 @@ export default function ResetPassword() {
           </Text>
 
           <Text className="mt-1 font-poppins text-xs text-muted">
-            Pemulihan Akun
+            {t("Pemulihan Akun")}
           </Text>
         </View>
 
@@ -289,23 +291,24 @@ export default function ResetPassword() {
             />
 
             <Text className="mt-5 text-center font-poppins-medium text-sm text-primary">
-              Memverifikasi tautan pemulihan...
+              {t("Memverifikasi tautan pemulihan...")}
             </Text>
           </View>
         ) : success ? (
           <View className="w-full items-center">
             <Text className="mb-3 text-center font-poppins-medium text-lg text-black">
-              Password Berhasil Diubah
+              {t("Kata Sandi Berhasil Diubah")}
             </Text>
 
             <Text className="mb-6 text-center font-poppins text-sm text-muted">
-              Password akun kamu sudah berhasil diperbarui.
-              Silakan login menggunakan password baru.
+              {t(
+                "Kata sandi akun kamu sudah berhasil diperbarui. Silakan masuk menggunakan kata sandi baru."
+              )}
             </Text>
 
             <View className="w-full">
               <Button
-                label="Kembali ke Login"
+                label={t("Kembali ke Halaman Masuk")}
                 onPress={backToLogin}
               />
             </View>
@@ -314,14 +317,14 @@ export default function ResetPassword() {
           <View className="w-full items-center">
             <Text className="mb-3 text-center font-poppins-medium text-lg text-black">
               {hasExpiredLink
-                ? "Tautan Tidak Valid"
-                : "Verifikasi Pemulihan Akun"}
+                ? t("Tautan Tidak Valid")
+                : t("Verifikasi Pemulihan Akun")}
             </Text>
 
             <Text className="mb-6 text-center font-poppins text-xs text-muted">
               {hasExpiredLink
-                ? "Tautan reset sudah digunakan, tidak valid, atau kedaluwarsa. Silakan minta tautan baru."
-                : "Tekan tombol di bawah untuk memverifikasi tautan dari email sebelum membuat password baru."}
+                ? t("Tautan reset sudah digunakan, tidak valid, atau kedaluwarsa. Silakan minta tautan baru.")
+                : t("Tekan tombol di bawah untuk memverifikasi tautan dari email sebelum membuat kata sandi baru.")}
             </Text>
 
             {error && (
@@ -333,14 +336,14 @@ export default function ResetPassword() {
             {hasRecoveryToken && !hasExpiredLink ? (
               <View className="w-full">
                 <Button
-                  label="Verifikasi Tautan"
+                  label={t("Verifikasi Tautan")}
                   onPress={onVerifyResetLink}
                 />
               </View>
             ) : (
               <View className="w-full">
                 <Button
-                  label="Minta Tautan Baru"
+                  label={t("Minta Tautan Baru")}
                   onPress={backToLogin}
                 />
               </View>
@@ -349,16 +352,16 @@ export default function ResetPassword() {
         ) : (
           <View className="w-full">
             <Text className="mb-2 text-center font-poppins-medium text-lg text-black">
-              Buat Password Baru
+              {t("Buat Kata Sandi Baru")}
             </Text>
 
             <Text className="mb-6 text-center font-poppins text-xs text-muted">
-              Buat password baru yang kuat untuk akun UIBScholar kamu.
+              {t("Buat kata sandi baru yang kuat untuk akun UIBScholar kamu.")}
             </Text>
 
             <View className="gap-3">
               <Input
-                placeholder="Password baru"
+                placeholder={t("Kata sandi baru")}
                 value={password}
                 onChangeText={(value) => {
                   setPassword(value);
@@ -370,7 +373,7 @@ export default function ResetPassword() {
 
               <View className="ml-1 mt-1 gap-2">
                 <Text className="mb-1 font-poppins-medium text-xs text-black">
-                  Persyaratan password:
+                  {t("Persyaratan kata sandi:")}
                 </Text>
 
                 {passwordChecks.map((item, index) => (
@@ -405,12 +408,12 @@ export default function ResetPassword() {
 
               {isPasswordValid && (
                 <Text className="ml-1 font-poppins-medium text-xs text-green-600">
-                  Password memenuhi semua persyaratan.
+                  {t("Kata sandi memenuhi semua persyaratan.")}
                 </Text>
               )}
 
               <Input
-                placeholder="Konfirmasi password baru"
+                placeholder={t("Konfirmasi kata sandi baru")}
                 value={confirmPassword}
                 onChangeText={(value) => {
                   setConfirmPassword(value);
@@ -429,8 +432,8 @@ export default function ResetPassword() {
                   }}
                 >
                   {isConfirmValid
-                    ? "✓ Password cocok."
-                    : "✕ Password belum cocok."}
+                    ? `✓ ${t("Kata sandi cocok.")}`
+                    : `✕ ${t("Kata sandi belum cocok.")}`}
                 </Text>
               )}
             </View>
@@ -445,8 +448,8 @@ export default function ResetPassword() {
               <Button
                 label={
                   saving
-                    ? "Menyimpan..."
-                    : "Simpan Password Baru"
+                    ? t("Menyimpan...")
+                    : t("Simpan Kata Sandi Baru")
                 }
                 onPress={onUpdatePassword}
               />

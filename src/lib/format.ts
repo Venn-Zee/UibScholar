@@ -82,3 +82,14 @@ export function formatAuthorList(author: string, authors?: string[]): string {
   if (names.length === 2) return `${names[0]} & ${names[1]}`;
   return `${names.slice(0, -1).join(", ")}, & ${names[names.length - 1]}`;
 }
+
+/**
+ * Ambil ID Google Scholar dari input ID langsung atau URL profil Google Scholar.
+ * Contoh: "https://scholar.google.com/citations?user=A1B2C3&hl=id" → "A1B2C3"
+ */
+export function parseScholarId(input: string): string {
+  const trimmed = input.trim();
+  if (!trimmed) return "";
+  const match = trimmed.match(/[?&]user=([^&#\s]+)/i);
+  return match ? decodeURIComponent(match[1]).trim() : trimmed;
+}

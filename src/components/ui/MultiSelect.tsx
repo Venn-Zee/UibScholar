@@ -1,3 +1,4 @@
+import { useT } from "@/src/context/language";
 import { Check, ChevronDown, Search, X } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import {
@@ -30,14 +31,17 @@ export function MultiSelect({
   placeholder = "Semua",
   searchPlaceholder = "Cari...",
 }: Props) {
+  const { t, language } = useT();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
 
+  // Pencarian cocok dengan label terjemahan maupun nilai asli (Indonesia).
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return options;
-    return options.filter((o) => o.toLowerCase().includes(q));
-  }, [options, query]);
+    return options.filter((o) => o.toLowerCase().includes(q) || t(o).toLowerCase().includes(q));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [options, query, language]);
 
   const toggle = (opt: string) =>
     onChange(values.includes(opt) ? values.filter((v) => v !== opt) : [...values, opt]);
@@ -48,11 +52,15 @@ export function MultiSelect({
   };
 
   const summary =
-    values.length === 0 ? placeholder : values.length <= 2 ? values.join(", ") : `${values.length} dipilih`;
+    values.length === 0
+      ? t(placeholder)
+      : values.length <= 2
+        ? values.map((v) => t(v)).join(", ")
+        : t("{n} dipilih", { n: values.length });
 
   return (
     <View className="w-full">
-      <Text className="mb-1.5 font-poppins-semibold text-sm text-primary">{label}</Text>
+      <Text className="mb-1.5 font-poppins-semibold text-sm text-primary">{t(label)}</Text>
       <Pressable
         onPress={() => setOpen(true)}
         style={{ minHeight: 48 }}
@@ -84,14 +92,14 @@ export function MultiSelect({
               style={{ maxHeight: "75%" }}
               className="w-full max-w-[560px] self-center rounded-t-3xl bg-white px-5 pb-6 pt-5"
             >
-              <Text className="mb-3 font-poppins-bold text-lg text-primary">{label}</Text>
+              <Text className="mb-3 font-poppins-bold text-lg text-primary">{t(label)}</Text>
 
               <View className="mb-2 h-11 flex-row items-center gap-2 rounded-full border border-field bg-white px-4">
                 <Search size={16} color="#1F3F6E" />
                 <TextInput
                   value={query}
                   onChangeText={setQuery}
-                  placeholder={searchPlaceholder}
+                  placeholder={t(searchPlaceholder)}
                   placeholderTextColor="#9AA3B2"
                   autoCorrect={false}
                   className="flex-1 font-poppins text-sm text-primary"
@@ -123,14 +131,14 @@ export function MultiSelect({
                         {selected && <Check size={12} color="white" strokeWidth={3} />}
                       </View>
                       <Text className={`flex-1 font-poppins text-sm ${selected ? "text-primary" : "text-muted"}`}>
-                        {item}
+                        {t(item)}
                       </Text>
                     </Pressable>
                   );
                 }}
                 ListEmptyComponent={
                   <Text className="py-6 text-center font-poppins text-sm text-muted">
-                    Tidak ada hasil untuk “{query}”.
+                    {t("Tidak ada hasil untuk “{query}”.", { query })}
                   </Text>
                 }
               />
@@ -143,14 +151,15 @@ export function MultiSelect({
                     values.length === 0 ? "opacity-40" : ""
                   }`}
                 >
-                  <Text className="font-poppins-semibold text-sm text-black">Hapus Pilihan</Text>
+                  <Text className="font-poppins-semibold text-sm text-black">{t("Hapus Pilihan")}</Text>
                 </Pressable>
                 <Pressable
                   onPress={close}
                   className="h-11 flex-[1.4] items-center justify-center rounded-lg bg-primary active:opacity-80"
                 >
                   <Text className="font-poppins-semibold text-sm text-white">
-                    Selesai{values.length ? ` (${values.length})` : ""}
+                    {t("Selesai")}
+                    {values.length ? ` (${values.length})` : ""}
                   </Text>
                 </Pressable>
               </View>

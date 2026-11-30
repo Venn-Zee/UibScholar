@@ -1,5 +1,6 @@
 import { Button } from "@/src/components/ui/Button";
 import { ScreenHeader } from "@/src/components/ui/ScreenHeader";
+import { useT } from "@/src/context/language";
 import { notifications } from "@/src/data/notifications";
 import { researches } from "@/src/data/research";
 import { formatAuthorList } from "@/src/lib/format";
@@ -11,6 +12,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 export default function NotificationDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const { t } = useT();
 
   const notif = notifications.find((n) => n.id === id);
   const research = researches.find((r) => r.id === notif?.researchId);
@@ -18,8 +20,8 @@ export default function NotificationDetail() {
   if (!notif || !research) {
     return (
       <SafeAreaView className="flex-1 bg-white">
-        <ScreenHeader title="Detail Notifikasi" />
-        <Text className="mt-10 text-center font-poppins text-sm text-muted">Notifikasi tidak ditemukan.</Text>
+        <ScreenHeader title={t("Detail Notifikasi")} />
+        <Text className="mt-10 text-center font-poppins text-sm text-muted">{t("Notifikasi tidak ditemukan.")}</Text>
       </SafeAreaView>
     );
   }
@@ -28,19 +30,19 @@ export default function NotificationDetail() {
 
   return (
     <SafeAreaView className="flex-1 bg-white">
-      <ScreenHeader title="Detail Notifikasi" />
+      <ScreenHeader title={t("Detail Notifikasi")} />
       <ScrollView contentContainerClassName="items-center px-5 pb-10">
         <View className={`mt-6 h-28 w-28 items-center justify-center rounded-full ${verified ? "bg-success" : "bg-info"}`}>
           {verified ? <Check size={64} color="#fff" strokeWidth={3} /> : <Plus size={64} color="#fff" strokeWidth={3} />}
         </View>
-        <Text className="mt-5 text-center font-poppins-bold text-2xl text-black">{notif.title}</Text>
-        <Text className="mt-1 font-poppins text-sm text-muted">{notif.datetime}</Text>
+        <Text className="mt-5 text-center font-poppins-bold text-2xl text-black">{t(notif.title)}</Text>
+        <Text className="mt-1 font-poppins text-sm text-muted">{t(notif.datetime)}</Text>
 
         <View className="mt-6 w-full rounded-2xl bg-[#F1F1F6] p-4">
-          <Text className="font-poppins text-sm leading-6 text-primary">{notif.body}</Text>
+          <Text className="font-poppins text-sm leading-6 text-primary">{t(notif.body)}</Text>
           {verified && (
             <Text className="mt-3 font-poppins text-sm leading-6 text-primary">
-              Penelitian ini sekarang telah tersedia dan dapat ditemukan melalui UIBScholar.
+              {t("Penelitian ini sekarang telah tersedia dan dapat ditemukan melalui UIBScholar.")}
             </Text>
           )}
         </View>
@@ -63,7 +65,7 @@ export default function NotificationDetail() {
         </View>
 
         <View className="mt-6 w-full">
-          <Button label="Lihat Penelitian" onPress={() => router.push({ pathname: "/paper/[id]", params: { id: research.id } })} />
+          <Button label={t("Lihat Penelitian")} onPress={() => router.push({ pathname: "/paper/[id]", params: { id: research.id } })} />
         </View>
       </ScrollView>
     </SafeAreaView>

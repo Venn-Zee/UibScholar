@@ -1,3 +1,4 @@
+import { useT } from "@/src/context/language";
 import { Button } from "@/src/components/ui/Button";
 import { useResponsive } from "@/src/hooks/use-responsive";
 import { useRouter } from "expo-router";
@@ -27,6 +28,7 @@ const slides = [
 
 export default function Onboarding() {
   const router = useRouter();
+  const { t } = useT();
   const { isSmall, isShort, contentWidth } = useResponsive();
   const [index, setIndex] = useState(0);
   // Ilustrasi mengecil di layar kecil/pendek agar teks tetap muat.
@@ -60,10 +62,10 @@ export default function Onboarding() {
           <slide.Icon size={Math.round(circle * 0.41)} color="#1F3F6E" />
         </View>
         <Text className={`${isShort ? "mt-6" : "mt-10"} text-center font-poppins-bold ${isSmall ? "text-2xl" : "text-3xl"} text-primary`}>
-          {slide.title}
+          {t(slide.title)}
         </Text>
         <Text className={`mt-4 text-center font-poppins ${isSmall ? "text-sm leading-5" : "text-base leading-6"} text-muted`}>
-          {slide.desc}
+          {t(slide.desc)}
         </Text>
 
         <View className="mt-8 flex-row gap-1.5">
@@ -79,15 +81,15 @@ export default function Onboarding() {
       <View className="mb-8 flex-row items-center justify-between px-6">
         {isLast ? (
           <View className="w-full">
-            <Button label="Mulai" onPress={next} />
+            <Button label={t("Mulai")} onPress={next} />
           </View>
         ) : (
           <>
             <Pressable onPress={() => router.replace("/role")} hitSlop={10}>
-              <Text className="font-poppins text-sm text-muted">Lewati</Text>
+              <Text className="font-poppins text-sm text-muted">{t("Lewati")}</Text>
             </Pressable>
             <View className="w-32">
-              <Button label="Lanjut" onPress={next} />
+              <Button label={t("Lanjut")} onPress={next} />
             </View>
           </>
         )}

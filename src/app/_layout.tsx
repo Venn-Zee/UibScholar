@@ -1,5 +1,6 @@
 import { AuthProvider } from "@/src/context/auth";
 import { FilterProvider } from "@/src/context/filters";
+import { LanguageProvider } from "@/src/context/language";
 import { SavedProvider } from "@/src/context/saved";
 import { frameMaxWidth } from "@/src/hooks/use-responsive";
 import {
@@ -43,6 +44,7 @@ export default function RootLayout() {
   if (!loaded) return null;
 
   return (
+    <LanguageProvider>
     <AuthProvider>
       <SavedProvider>
         <FilterProvider>
@@ -58,5 +60,6 @@ export default function RootLayout() {
         </FilterProvider>
       </SavedProvider>
     </AuthProvider>
+    </LanguageProvider>
   );
 }

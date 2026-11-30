@@ -1,4 +1,5 @@
 
+import { useT } from "@/src/context/language";
 import { Button } from "@/src/components/ui/Button";
 import { Image } from "@/src/components/ui/Image";
 import { Input } from "@/src/components/ui/Input";
@@ -18,6 +19,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 export default function AdminLogin() {
   const router = useRouter();
   const { authPadding } = useResponsive();
+  const { t } = useT();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -28,7 +30,7 @@ export default function AdminLogin() {
     if (loading) return;
 
     if (!email.trim() || !password) {
-      setError("Email dan password wajib diisi.");
+      setError(t("Email dan kata sandi wajib diisi."));
       return;
     }
 
@@ -63,7 +65,7 @@ export default function AdminLogin() {
         await supabase.auth.signOut();
 
         throw new Error(
-          "Akun ini tidak memiliki akses administrator."
+          t("Akun ini tidak memiliki akses administrator.")
         );
       }
 
@@ -71,10 +73,18 @@ export default function AdminLogin() {
     } catch (e) {
       console.error("ADMIN LOGIN ERROR:", e);
 
+      // Pesan error Supabase yang sudah pasti dipetakan ke Bahasa Indonesia.
+      const knownErrors: Record<string, string> = {
+        "Invalid login credentials": "Email atau kata sandi salah.",
+        "Email not confirmed": "Email belum diverifikasi.",
+      };
+
       setError(
         e instanceof Error
-          ? e.message
-          : "Terjadi kesalahan saat login administrator."
+          ? knownErrors[e.message]
+            ? t(knownErrors[e.message])
+            : e.message
+          : t("Terjadi kesalahan saat masuk sebagai administrator.")
       );
 
       setPassword("");
@@ -87,7 +97,7 @@ export default function AdminLogin() {
     <SafeAreaView className="flex-1 bg-surface">
       <Stack.Screen
         options={{
-          title: "Admin Login",
+          title: t("Masuk Admin"),
           headerShown: false,
         }}
       />
@@ -127,21 +137,21 @@ export default function AdminLogin() {
             </Text>
 
             <Text className="mt-1 font-poppins text-xs text-muted">
-              Administrator Portal
+              {t("Portal Administrator")}
             </Text>
           </View>
 
           <Text className="mb-2 text-center font-poppins-medium text-lg text-black">
-            Masuk Administrator
+            {t("Masuk Administrator")}
           </Text>
 
           <Text className="mb-6 text-center font-poppins text-sm text-muted">
-            Masuk untuk mengelola verifikasi akun kampus.
+            {t("Masuk untuk mengelola verifikasi akun kampus.")}
           </Text>
 
           <View className="w-full gap-3">
             <Input
-              placeholder="Email Administrator"
+              placeholder={t("Email Administrator")}
               value={email}
               onChangeText={(value) => {
                 setEmail(value);
@@ -152,7 +162,7 @@ export default function AdminLogin() {
             />
 
             <Input
-              placeholder="Password"
+              placeholder={t("Kata sandi")}
               value={password}
               onChangeText={(value) => {
                 setPassword(value);
@@ -172,8 +182,8 @@ export default function AdminLogin() {
             <Button
               label={
                 loading
-                  ? "Memeriksa akun..."
-                  : "Login Administrator"
+                  ? t("Memeriksa akun...")
+                  : t("Masuk sebagai Administrator")
               }
               onPress={handleLogin}
             />
@@ -184,12 +194,12 @@ export default function AdminLogin() {
               onPress={() => router.replace("/welcome")}
               className="font-poppins text-sm text-muted"
             >
-              Kembali ke halaman utama
+              {t("Kembali ke halaman utama")}
             </Text>
           </View>
 
           <Text className="mt-8 text-center font-poppins text-[11px] text-muted">
-            UIBScholar · Administrator Access
+            {t("UIBScholar · Akses Administrator")}
           </Text>
         </View>
         </ScrollView>

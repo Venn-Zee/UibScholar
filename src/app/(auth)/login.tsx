@@ -1,4 +1,5 @@
 
+import { tr, useT } from "@/src/context/language";
 import { Button } from "@/src/components/ui/Button";
 import { Image } from "@/src/components/ui/Image";
 import { Input } from "@/src/components/ui/Input";
@@ -52,6 +53,7 @@ export default function Login() {
 
   const role = parseRole(params.role);
   const { login } = useAuth();
+  const { t } = useT();
 
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -136,7 +138,7 @@ export default function Login() {
 
           setPassword("");
           setError(
-            "Terlalu banyak percobaan login. Form dikunci sementara."
+            tr("Terlalu banyak percobaan masuk. Form dikunci sementara.")
           );
         } else if (data?.ok) {
           setLockUntil(null);
@@ -160,7 +162,7 @@ const onLogin = async () => {
   if (isLocked) return;
 
   if (!identifier.trim() || !password) {
-    setError("Masukkan identitas dan password.");
+    setError(t("Masukkan identitas dan kata sandi."));
     return;
   }
 
@@ -188,7 +190,7 @@ const onLogin = async () => {
       setLockUntil(Date.now() + retryAfter * 1000);
 
       setError(
-        "Terlalu banyak percobaan login. Form dikunci sementara."
+        t("Terlalu banyak percobaan masuk. Form dikunci sementara.")
       );
 
       return;
@@ -201,9 +203,9 @@ const onLogin = async () => {
       );
 
       setError(
-        `Identitas atau password salah. ${
+        `${t("Identitas atau kata sandi salah.")}${
           remaining > 0
-            ? `Sisa ${remaining} percobaan sebelum form dikunci.`
+            ? ` ${t("Sisa {count} percobaan sebelum form dikunci.", { count: remaining })}`
             : ""
         }`
       );
@@ -216,7 +218,7 @@ const onLogin = async () => {
 
     setError(
       loginError.message ||
-        "Login gagal. Silakan coba kembali."
+        t("Gagal masuk. Silakan coba kembali.")
     );
   }
 };
@@ -232,7 +234,9 @@ const onLogin = async () => {
 
     if (!normalizedIdentifier) {
       setForgotError(
-        `Masukkan ${IDENTIFIER_LABEL[role]} terlebih dahulu.`
+        t("Masukkan {label} terlebih dahulu.", {
+          label: IDENTIFIER_LABEL[role],
+        })
       );
       return;
     }
@@ -266,13 +270,17 @@ const onLogin = async () => {
       if (error) throw error;
 
       setForgotMessage(
-        "Jika identitas tersebut terdaftar, tautan reset password akan dikirim ke email akun kamu. Silakan periksa inbox atau folder spam."
+        t(
+          "Jika identitas tersebut terdaftar, tautan atur ulang kata sandi akan dikirim ke email akun kamu. Silakan periksa kotak masuk atau folder spam."
+        )
       );
     } catch (e) {
       console.error("FORGOT PASSWORD ERROR:", e);
 
       setForgotError(
-        "Permintaan reset password belum dapat diproses. Silakan coba kembali."
+        t(
+          "Permintaan atur ulang kata sandi belum dapat diproses. Silakan coba kembali."
+        )
       );
     } finally {
       setForgotLoading(false);
@@ -317,12 +325,12 @@ const onLogin = async () => {
           </Text>
 
           <Text className="mt-1 font-poppins text-xs text-muted">
-            Masuk sebagai {role}
+            {t("Masuk sebagai {role}", { role: t(role) })}
           </Text>
         </View>
 
         <Text className="mb-4 font-poppins-medium text-lg text-black">
-          Masuk ke Akun Anda
+          {t("Masuk ke Akun Anda")}
         </Text>
 
         <View className="w-full gap-3">
@@ -353,7 +361,7 @@ const onLogin = async () => {
             }}
           >
             <Input
-              placeholder="Password"
+              placeholder={t("Kata sandi")}
               value={password}
               onChangeText={(value) => {
                 setPassword(value);
@@ -376,8 +384,8 @@ const onLogin = async () => {
             <Button
               label={
                 isLocked
-                  ? `Terkunci (${countdown})`
-                  : "Login"
+                  ? t("Terkunci ({countdown})", { countdown })
+                  : t("Masuk")
               }
               onPress={onLogin}
             />
@@ -387,11 +395,11 @@ const onLogin = async () => {
         {isLocked && (
           <View className="mt-3 w-full items-center">
             <Text className="text-center font-poppins-medium text-xs text-red-500">
-              Terlalu banyak percobaan login.
+              {t("Terlalu banyak percobaan masuk.")}
             </Text>
 
             <Text className="mt-1 text-center font-poppins text-xs text-muted">
-              Form dapat digunakan kembali dalam {countdown}.
+              {t("Form dapat digunakan kembali dalam {countdown}.", { countdown })}
             </Text>
           </View>
         )}
@@ -413,8 +421,8 @@ const onLogin = async () => {
 
               <Text className="font-poppins-medium text-xs text-accent">
                 {forgotLoading
-                  ? "Mengirim tautan..."
-                  : "Lupa Password?"}
+                  ? t("Mengirim tautan...")
+                  : t("Lupa kata sandi?")}
               </Text>
             </View>
           </Pressable>
@@ -434,7 +442,7 @@ const onLogin = async () => {
 
         <View className="mt-4 flex-row justify-center">
           <Text className="font-poppins text-sm text-black">
-            Belum punya akun?{" "}
+            {t("Belum punya akun?")}{" "}
           </Text>
 
           <Link
@@ -444,14 +452,14 @@ const onLogin = async () => {
             }}
             className="font-poppins-medium text-sm text-accent"
           >
-            Daftar
+            {t("Daftar")}
           </Link>
         </View>
 
         <Text className="mt-8 text-center font-poppins text-[11px] text-muted">
           {role === "Umum"
-            ? "Gunakan email dan password."
-            : "Gunakan identitas kampus dan password."}
+            ? t("Gunakan email dan kata sandi.")
+            : t("Gunakan identitas kampus dan kata sandi.")}
         </Text>
         </ScrollView>
       </KeyboardAvoidingView>

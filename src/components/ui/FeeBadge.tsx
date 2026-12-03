@@ -1,7 +1,6 @@
 import { useT } from "@/src/context/language";
 import { Currency } from "@/src/data/journals";
-import { formatFeeAmount } from "@/src/lib/format";
-import { DollarSign } from "lucide-react-native";
+import { formatFeeWithSymbol } from "@/src/lib/format";
 import { Text, View } from "react-native";
 
 type Props = {
@@ -10,62 +9,60 @@ type Props = {
   compact?: boolean;
 };
 
+type BadgeStyle = { bg: string; border: string; text: string };
+
+function currencyBadgeStyle(code: string): BadgeStyle {
+  switch (code) {
+    case "USD":
+      return { bg: "#ECFDF5", border: "#A7F3D0", text: "#047857" };
+    case "IDR":
+      return { bg: "#EFF6FF", border: "#BFDBFE", text: "#1D4ED8" };
+    case "SGD":
+      return { bg: "#FFF1F2", border: "#FECDD3", text: "#BE123C" };
+    case "JPY":
+      return { bg: "#FFFBEB", border: "#FDE68A", text: "#B45309" };
+    default:
+      return { bg: "#F1F5F9", border: "#CBD5E1", text: "#334155" };
+  }
+}
+
 /**
- * Menampilkan biaya publikasi jurnal beserta logo/badge mata uang USD atau IDR.
+ * Menampilkan biaya publikasi jurnal:
+ * - Di dalam kotak: hanya kode mata uang (IDR, USD, SGD, JPY, dll.).
+ * - Di luar kotak: simbol mata uang (Rp, $, S$, ¥, dll.) menyatu dengan nominal.
  */
 export function FeeBadge({ amount, currency, compact = false }: Props) {
   const { t } = useT();
-  const isUsd = currency === "USD";
+  const code = currency.trim().toUpperCase();
   const isFree = amount <= 0;
+  const style = currencyBadgeStyle(code);
 
-  const badgeBg = isUsd ? "#ECFDF5" : "#EFF6FF";
-  const badgeBorder = isUsd ? "#A7F3D0" : "#BFDBFE";
-  const badgeColor = isUsd ? "#047857" : "#1D4ED8";
-
-  const amountText = isFree
-    ? `${t("Gratis")} (${isUsd ? "$0" : "Rp 0"})`
-    : isUsd
-      ? `$${formatFeeAmount(amount, "USD")}`
-      : `Rp ${formatFeeAmount(amount, "IDR")}`;
+  const formatted = formatFeeWithSymbol(amount, code);
+  const amountText = isFree ? `${t("Gratis")} (${formatted})` : formatted;
 
   return (
     <View className="flex-row flex-wrap items-center gap-1.5">
       <View
         style={{
-          backgroundColor: badgeBg,
-          borderColor: badgeBorder,
+          backgroundColor: style.bg,
+          borderColor: style.border,
           borderWidth: 1,
           borderRadius: 6,
-          paddingHorizontal: compact ? 5 : 6,
+          paddingHorizontal: compact ? 6 : 7,
           paddingVertical: compact ? 1 : 2,
-          flexDirection: "row",
           alignItems: "center",
-          gap: 2,
+          justifyContent: "center",
         }}
       >
-        {isUsd ? (
-          <DollarSign size={compact ? 10 : 12} color={badgeColor} strokeWidth={2.6} />
-        ) : (
-          <Text
-            style={{
-              color: badgeColor,
-              fontSize: compact ? 9 : 10,
-              fontFamily: "Poppins_700Bold",
-              lineHeight: compact ? 12 : 14,
-            }}
-          >
-            Rp
-          </Text>
-        )}
         <Text
           style={{
-            color: badgeColor,
+            color: style.text,
             fontSize: compact ? 9 : 10,
             fontFamily: "Poppins_700Bold",
             lineHeight: compact ? 12 : 14,
           }}
         >
-          {currency}
+          {code}
         </Text>
       </View>
 

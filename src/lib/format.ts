@@ -126,21 +126,50 @@ export function formatPublishMonths(
   return months.map((m) => t(m)).join(", ");
 }
 
-/** Format angka biaya publikasi (pemisah ribuan titik untuk IDR, koma untuk USD). */
-export function formatFeeAmount(amount: number, currency: "IDR" | "USD"): string {
+/** Simbol mata uang yang tampil menyatu dengan nominal (di luar kotak kode mata uang). */
+export function currencySymbol(currency: string): string {
+  switch (currency.trim().toUpperCase()) {
+    case "IDR":
+      return "Rp ";
+    case "USD":
+      return "$";
+    case "SGD":
+      return "S$";
+    case "JPY":
+      return "¥";
+    case "EUR":
+      return "€";
+    case "GBP":
+      return "£";
+    case "MYR":
+      return "RM ";
+    default:
+      return "";
+  }
+}
+
+/** Format angka biaya publikasi (pemisah ribuan titik untuk IDR/EUR, koma untuk mata uang lain). */
+export function formatFeeAmount(amount: number, currency: string): string {
   const rounded = Math.max(0, Math.round(amount));
-  const sep = currency === "IDR" ? "." : ",";
+  const code = currency.trim().toUpperCase();
+  const sep = code === "IDR" || code === "EUR" ? "." : ",";
   return String(rounded).replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+}
+
+/** Format simbol + nominal, mis. "Rp 350.000", "$450", "S$450", "¥50,000". */
+export function formatFeeWithSymbol(amount: number, currency: string): string {
+  return `${currencySymbol(currency)}${formatFeeAmount(amount, currency)}`;
 }
 
 /** Format teks biaya publikasi lengkap untuk ekspor / tampilan teks polos. */
 export function formatFeeText(
   amount: number,
-  currency: "IDR" | "USD",
+  currency: string,
   t: (key: string) => string,
 ): string {
+  const code = currency.trim().toUpperCase();
   if (amount <= 0) {
-    return `${currency} 0 (${t("Gratis")})`;
+    return `${code} 0 (${t("Gratis")})`;
   }
-  return `${currency} ${formatFeeAmount(amount, currency)}`;
+  return `${code} ${formatFeeAmount(amount, code)}`;
 }

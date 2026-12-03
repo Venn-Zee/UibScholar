@@ -5,7 +5,7 @@
  * Saat backend siap, isi tabel `journals` lewat migrasi di `supabase/migrations/`.
  */
 
-export type Currency = "IDR" | "USD";
+export type Currency = "IDR" | "USD" | "SGD" | "JPY" | "EUR" | "GBP" | "MYR" | (string & {});
 
 export type Journal = {
   id: string;

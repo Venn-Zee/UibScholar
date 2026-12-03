@@ -1,14 +1,16 @@
 import { MultiSelect } from "@/src/components/ui/MultiSelect";
 import { useT } from "@/src/context/language";
 import { JOURNAL_INDEXES, MONTHS } from "@/src/data/programs";
-import { indexLabel } from "@/src/lib/format";
+import { currencySymbol, indexLabel } from "@/src/lib/format";
 import { JournalFeeCurrencyFilter, JournalFilters } from "@/src/lib/journals";
 import { Pressable, Text, TextInput, View } from "react-native";
 
 const CURRENCY_OPTIONS: { value: JournalFeeCurrencyFilter; label: string }[] = [
   { value: "all", label: "Semua" },
-  { value: "IDR", label: "IDR (Rp)" },
-  { value: "USD", label: "USD ($)" },
+  { value: "IDR", label: "IDR" },
+  { value: "USD", label: "USD" },
+  { value: "SGD", label: "SGD" },
+  { value: "JPY", label: "JPY" },
 ];
 
 type Props = {
@@ -23,7 +25,7 @@ type Props = {
 export function JournalFilterFields({ draft, onPatch }: Props) {
   const { t } = useT();
   const isFreeOnly = draft.feeMin === "0" && draft.feeMax === "0";
-  const prefix = draft.feeCurrency === "USD" ? "$" : draft.feeCurrency === "IDR" ? "Rp" : "";
+  const prefix = draft.feeCurrency === "all" ? "" : currencySymbol(draft.feeCurrency).trim();
 
   return (
     <>

@@ -95,12 +95,8 @@ type JournalRow = {
 
 function fromRow(r: JournalRow): Journal {
   const fallback = localJournals.find((j) => j.id === r.id || j.name === r.name);
-  const currency: Currency =
-    r.fee_currency === "USD"
-      ? "USD"
-      : r.fee_currency === "IDR"
-        ? "IDR"
-        : fallback?.feeCurrency ?? "IDR";
+  const rawCurrency = r.fee_currency?.trim().toUpperCase();
+  const currency: Currency = rawCurrency || fallback?.feeCurrency || "IDR";
 
   return {
     id: r.id,

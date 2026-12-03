@@ -1,28 +1,42 @@
+import { FeeBadge } from "@/src/components/ui/FeeBadge";
 import { ScreenHeader } from "@/src/components/ui/ScreenHeader";
 import { useT } from "@/src/context/language";
 import { Journal } from "@/src/data/journals";
 import { researches } from "@/src/data/research";
-import { abbreviateJournalIndex, indexLabel } from "@/src/lib/format";
+import {
+  abbreviateJournalIndex,
+  formatPublishMonths,
+  indexColor,
+  indexLabel,
+  indexTextColor,
+} from "@/src/lib/format";
 import { fetchJournals } from "@/src/lib/journals";
 import { useLocalSearchParams } from "expo-router";
 import { ArrowRight, BookOpen } from "lucide-react-native";
-import { useEffect, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 function IndexBox({ index, size = 40 }: { index: string; size?: number }) {
   return (
     <View
-      style={{ backgroundColor: "#1F3F6E", width: size, height: size, borderRadius: 10, alignItems: "center", justifyContent: "center" }}
+      style={{
+        backgroundColor: indexColor(index),
+        width: size,
+        height: size,
+        borderRadius: 10,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
     >
-      <Text style={{ color: "white", fontSize: size * 0.32, fontFamily: "Poppins_700Bold" }}>
+      <Text style={{ color: indexTextColor(index), fontSize: size * 0.32, fontFamily: "Poppins_700Bold" }}>
         {abbreviateJournalIndex(index)}
       </Text>
     </View>
   );
 }
 
-function JournalCard({ tag, journal, onChange }: { tag: string; journal: Journal; onChange: () => void }) {
+function JournalHeaderCard({ tag, journal, onChange }: { tag: string; journal: Journal; onChange: () => void }) {
   const { t } = useT();
   return (
     <View className="flex-1 rounded-2xl border border-line bg-white p-3 shadow-sm">
@@ -54,6 +68,19 @@ function Row({ label, a, b }: { label: string; a: string; b: string }) {
       <Text className={`flex-1 font-poppins text-[11px] ${same ? "text-muted" : "font-poppins-semibold text-primary"}`}>
         {b || "-"}
       </Text>
+    </View>
+  );
+}
+
+function CustomRow({ label, a, b }: { label: string; a: ReactNode; b: ReactNode }) {
+  const { t } = useT();
+  return (
+    <View className="flex-row items-start border-b border-line/60 py-3">
+      <Text style={{ width: "26%" }} className="pr-2 font-poppins text-[11px] text-primary">
+        {t(label)}
+      </Text>
+      <View className="flex-1 pr-2">{a}</View>
+      <View className="flex-1">{b}</View>
     </View>
   );
 }
@@ -168,14 +195,7 @@ export default function Compare() {
     );
   }
 
-  const pubsOf = (j: Journal) => researches.filter((r) => r.journal === j.name);
-  const yearsOf = (j: Journal) => {
-    const ys = pubsOf(j).map((r) => r.year);
-    if (ys.length === 0) return "-";
-    const min = Math.min(...ys);
-    const max = Math.max(...ys);
-    return min === max ? String(min) : `${min} – ${max}`;
-  };
+  const pubsOf = (item: Journal) => researches.filter((r) => r.journal === item.name);
   // Nama negara "Inggris" dan "Indonesia" bentrok dengan nama bahasa di kamus, jadi ditangani khusus.
   const COUNTRY_EN: Record<string, string> = { Inggris: "United Kingdom", Indonesia: "Indonesia" };
   const countryOf = (c: string) => (language === "en" && COUNTRY_EN[c] ? COUNTRY_EN[c] : t(c));
@@ -198,8 +218,8 @@ export default function Compare() {
       />
       <ScrollView contentContainerClassName="pb-10" showsVerticalScrollIndicator={false}>
         <View className="flex-row gap-2 px-5 pb-3">
-          <JournalCard tag="Jurnal A" journal={jA} onChange={() => setJA(undefined)} />
-          <JournalCard tag="Jurnal B" journal={jB} onChange={() => setJB(undefined)} />
+          <JournalHeaderCard tag="Jurnal A" journal={jA} onChange={() => setJA(undefined)} />
+          <JournalHeaderCard tag="Jurnal B" journal={jB} onChange={() => setJB(undefined)} />
         </View>
 
         <View className="mx-5 rounded-2xl bg-white p-4">
@@ -214,13 +234,20 @@ export default function Compare() {
           <Row label="Indeks" a={indexLabel(jA.index)} b={indexLabel(jB.index)} />
           <Row label="Penerbit" a={jA.publisher} b={jB.publisher} />
           <Row label="Cakupan" a={t(jA.scope)} b={t(jB.scope)} />
-          <Row label="Frekuensi Terbit" a={t(jA.frequency)} b={t(jB.frequency)} />
+          <Row
+            label="Bulan Terbit"
+            a={formatPublishMonths(jA.publishMonths, t)}
+            b={formatPublishMonths(jB.publishMonths, t)}
+          />
+          <CustomRow
+            label="Biaya Publikasi"
+            a={<FeeBadge amount={jA.feeAmount} currency={jA.feeCurrency} compact />}
+            b={<FeeBadge amount={jB.feeAmount} currency={jB.feeCurrency} compact />}
+          />
           <Row label="Akses" a={t(jA.accessType)} b={t(jB.accessType)} />
           <Row label="Bahasa" a={t(jA.language)} b={t(jB.language)} />
           <Row label="Negara" a={countryOf(jA.country)} b={countryOf(jB.country)} />
           <Row label="ISSN" a={jA.issn ?? "-"} b={jB.issn ?? "-"} />
-          <Row label="Tahun Terbit di Aplikasi" a={yearsOf(jA)} b={yearsOf(jB)} />
-          <Row label="Jumlah Publikasi" a={String(pubsOf(jA).length)} b={String(pubsOf(jB).length)} />
         </View>
 
         <View className="mx-5 mt-4 rounded-2xl bg-white p-4">
@@ -246,15 +273,15 @@ export default function Compare() {
         <View className="mx-5 mt-4 rounded-2xl bg-white p-4">
           <Text className="mb-3 font-poppins-bold text-sm text-primary">{t("Publikasi di Aplikasi")}</Text>
           {[
-            { tag: "Jurnal A", j: jA },
-            { tag: "Jurnal B", j: jB },
-          ].map(({ tag, j }) => (
+            { tag: "Jurnal A", item: jA },
+            { tag: "Jurnal B", item: jB },
+          ].map(({ tag, item }) => (
             <View key={tag} className="mb-3">
               <Text className="mb-1.5 font-poppins-semibold text-[10px] text-info">{t(tag)}</Text>
-              {pubsOf(j).length === 0 ? (
+              {pubsOf(item).length === 0 ? (
                 <Text className="font-poppins text-[10px] text-muted">{t("Belum ada publikasi.")}</Text>
               ) : (
-                pubsOf(j).map((r) => (
+                pubsOf(item).map((r) => (
                   <View key={r.id} className="mb-1.5 rounded-lg border border-line bg-surface p-2">
                     <Text numberOfLines={2} className="font-poppins-semibold text-[11px] text-primary">
                       {r.title}

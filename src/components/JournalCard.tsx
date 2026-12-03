@@ -1,17 +1,17 @@
+import { FeeBadge } from "@/src/components/ui/FeeBadge";
 import { useT } from "@/src/context/language";
 import { Journal } from "@/src/data/journals";
-import { abbreviateJournalIndex, indexColor, indexLabel } from "@/src/lib/format";
-import { Award, BookOpen, Building2 } from "lucide-react-native";
+import { abbreviateJournalIndex, formatPublishMonths, indexColor, indexLabel, indexTextColor } from "@/src/lib/format";
+import { Award, BookOpen, Building2, Calendar } from "lucide-react-native";
 import { Pressable, Text, View } from "react-native";
 
 type Props = {
   journal: Journal;
-  publicationCount?: number;
   onPress?: () => void;
 };
 
 /** Kartu jurnal publikasi: gaya sama dengan ResearchCard. */
-export function JournalCard({ journal, publicationCount = 0, onPress }: Props) {
+export function JournalCard({ journal, onPress }: Props) {
   const { t } = useT();
   return (
     <Pressable
@@ -23,7 +23,7 @@ export function JournalCard({ journal, publicationCount = 0, onPress }: Props) {
         style={{ backgroundColor: indexColor(journal.index), width: 64, height: 96, borderRadius: 12 }}
         className="items-center justify-center"
       >
-        <Text style={{ color: "white", fontSize: 22, fontFamily: "Poppins_700Bold", lineHeight: 28 }}>
+        <Text style={{ color: indexTextColor(journal.index), fontSize: 22, fontFamily: "Poppins_700Bold", lineHeight: 28 }}>
           {abbreviateJournalIndex(journal.index)}
         </Text>
       </View>
@@ -51,11 +51,15 @@ export function JournalCard({ journal, publicationCount = 0, onPress }: Props) {
             {t(journal.scope)}
           </Text>
         </View>
+        <View className="mt-0.5 flex-row items-center gap-1.5">
+          <Calendar size={12} color="#7A8494" />
+          <Text numberOfLines={1} className="flex-1 font-poppins text-[11px] text-muted">
+            {formatPublishMonths(journal.publishMonths, t)}
+          </Text>
+        </View>
 
         <View className="mt-2 border-t border-line/40 pt-1.5">
-          <Text numberOfLines={1} className="font-poppins text-[10px] text-muted">
-            {t(journal.frequency)} · {t("{n} publikasi", { n: publicationCount })}
-          </Text>
+          <FeeBadge amount={journal.feeAmount} currency={journal.feeCurrency} compact />
         </View>
       </View>
     </Pressable>

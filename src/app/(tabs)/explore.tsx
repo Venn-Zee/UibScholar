@@ -1,13 +1,16 @@
+import { ArticleFilterFields } from "@/src/components/ArticleFilterFields";
 import { BellButton } from "@/src/components/BellButton";
 import { ResearchCard } from "@/src/components/ResearchCard";
 import { SelectionExportBar } from "@/src/components/SelectionExportBar";
+import { FilterSheet } from "@/src/components/ui/FilterSheet";
 import { useFilters } from "@/src/context/filters";
 import { useT } from "@/src/context/language";
 import { useSaved } from "@/src/context/saved";
 import { researches } from "@/src/data/research";
 import { useResponsive } from "@/src/hooks/use-responsive";
 import { ExportFormat, exportResearches } from "@/src/lib/export";
-import { countActiveFilters, searchResearches } from "@/src/lib/search";
+import { countActiveFilters, emptyFilters, searchResearches } from "@/src/lib/search";
+import { Filters } from "@/src/types/research";
 import { useRouter } from "expo-router";
 import { Search, SlidersHorizontal } from "lucide-react-native";
 import { useMemo, useState } from "react";
@@ -17,12 +20,16 @@ import { SafeAreaView } from "react-native-safe-area-context";
 export default function Explore() {
   const router = useRouter();
   const { t } = useT();
-  const { filters } = useFilters();
+  const { filters, setFilters } = useFilters();
   const { saved, toggleSave } = useSaved();
   const { columns, gridItemWidth, gridGap } = useResponsive();
   const [query, setQuery] = useState("");
   const [selecting, setSelecting] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [showFilter, setShowFilter] = useState(false);
+  const [draftFilters, setDraftFilters] = useState<Filters>(filters);
+
+  const patchDraft = (p: Partial<Filters>) => setDraftFilters((d) => ({ ...d, ...p }));
 
   const results = useMemo(() => searchResearches(query, filters), [query, filters]);
   const activeCount = countActiveFilters(filters);
@@ -78,7 +85,10 @@ export default function Explore() {
             />
           </View>
           <Pressable
-            onPress={() => router.push("/filter")}
+            onPress={() => {
+              setDraftFilters(filters);
+              setShowFilter(true);
+            }}
             className="h-12 w-12 items-center justify-center rounded-2xl bg-white active:opacity-80"
           >
             <SlidersHorizontal size={18} color="#1F3F6E" />
@@ -137,6 +147,19 @@ export default function Explore() {
           </Text>
         }
       />
+
+      <FilterSheet
+        visible={showFilter}
+        title="Filter Artikel"
+        onClose={() => setShowFilter(false)}
+        onReset={() => setDraftFilters(emptyFilters)}
+        onApply={() => {
+          setFilters(draftFilters);
+          setShowFilter(false);
+        }}
+      >
+        <ArticleFilterFields draft={draftFilters} onPatch={patchDraft} />
+      </FilterSheet>
     </SafeAreaView>
   );
 }

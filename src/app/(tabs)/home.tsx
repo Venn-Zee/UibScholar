@@ -97,8 +97,7 @@ export default function Home() {
             <JournalCard
               key={j.id}
               journal={j}
-              publicationCount={researches.filter((r) => r.journal === j.name).length}
-              onPress={() => router.push({ pathname: "/compare", params: { j: j.id } })}
+              onPress={() => router.push({ pathname: "/jurnal/[id]", params: { id: j.id } } as never)}
             />
           ))}
         </CardGrid>

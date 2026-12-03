@@ -71,15 +71,17 @@ export function SelectionExportBar({
 
             <Pressable
               onPress={() => onExport("excel")}
-              className={`flex-row items-center gap-1.5 rounded-lg px-3 py-1.5 active:opacity-80 ${
-                selectedCount > 0 ? "bg-[#166534]" : "border border-line bg-white"
-              }`}
+              style={{
+                backgroundColor: selectedCount > 0 ? "#166534" : "#FFFFFF",
+                borderColor: selectedCount > 0 ? "#166534" : "#CBD5E1",
+                borderWidth: 1,
+              }}
+              className="flex-row items-center gap-1.5 rounded-lg px-3 py-1.5 active:opacity-80"
             >
               <FileSpreadsheet size={14} color={selectedCount > 0 ? "#FFFFFF" : "#166534"} />
               <Text
-                className={`font-poppins-semibold text-[11px] ${
-                  selectedCount > 0 ? "text-white" : "text-[#166534]"
-                }`}
+                style={{ color: selectedCount > 0 ? "#FFFFFF" : "#166534" }}
+                className="font-poppins-semibold text-[11px]"
               >
                 {selectedCount > 0 ? `${t("Export Excel")} (${selectedCount})` : t("Export Excel")}
               </Text>
@@ -87,15 +89,17 @@ export function SelectionExportBar({
 
             <Pressable
               onPress={() => onExport("csv")}
-              className={`flex-row items-center gap-1.5 rounded-lg px-3 py-1.5 active:opacity-80 ${
-                selectedCount > 0 ? "bg-primary" : "border border-line bg-white"
-              }`}
+              style={{
+                backgroundColor: selectedCount > 0 ? "#1F3F6E" : "#FFFFFF",
+                borderColor: selectedCount > 0 ? "#1F3F6E" : "#CBD5E1",
+                borderWidth: 1,
+              }}
+              className="flex-row items-center gap-1.5 rounded-lg px-3 py-1.5 active:opacity-80"
             >
               <Download size={14} color={selectedCount > 0 ? "#FFFFFF" : "#1F3F6E"} />
               <Text
-                className={`font-poppins-semibold text-[11px] ${
-                  selectedCount > 0 ? "text-white" : "text-primary"
-                }`}
+                style={{ color: selectedCount > 0 ? "#FFFFFF" : "#1F3F6E" }}
+                className="font-poppins-semibold text-[11px]"
               >
                 {selectedCount > 0 ? `${t("Export CSV")} (${selectedCount})` : t("Export CSV")}
               </Text>

@@ -54,6 +54,7 @@ export default function RootLayout() {
             <View style={{ flex: 1, width: "100%", maxWidth: frameMaxWidth(pathname) }}>
               <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#EAF3FB" } }}>
                 <Stack.Screen name="filter" options={{ presentation: "modal" }} />
+                <Stack.Screen name="filter-jurnal" options={{ presentation: "modal" }} />
               </Stack>
             </View>
           </View>

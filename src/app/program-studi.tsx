@@ -46,7 +46,7 @@ export default function ProgramStudi() {
           <View style={gridItemWidth ? { width: gridItemWidth } : undefined}>
           <Pressable
             onPress={() => {
-              setFilters({ ...emptyFilters, studyProgram: item });
+              setFilters({ ...emptyFilters, studyPrograms: [item] });
               router.dismissTo("/explore");
             }}
             className="grow flex-row items-center rounded-2xl border border-line bg-white px-5 py-4 active:opacity-80"

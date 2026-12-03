@@ -1,4 +1,5 @@
-import { formatAuthorList } from "@/src/lib/format";
+import { Journal } from "@/src/data/journals";
+import { formatAuthorList, formatFeeText, formatPublishMonths, indexLabel } from "@/src/lib/format";
 import { Research } from "@/src/types/research";
 import { File, Paths } from "expo-file-system";
 import { Alert, Platform, Share } from "react-native";
@@ -21,31 +22,13 @@ function xmlEscape(value: string): string {
     .replace(/'/g, "&apos;");
 }
 
-function buildRows(items: Research[], t: Translator): string[][] {
-  const header = [
-    t("Judul"),
-    t("Tempat Publikasi"),
-    t("Penulis"),
-    t("Link Publikasi"),
-  ];
-  const body = items.map((item) => [
-    item.title,
-    item.journal,
-    formatAuthorList(item.author, item.authors),
-    item.link,
-  ]);
-  return [header, ...body];
-}
-
 function buildCsv(rows: string[][]): string {
   // BOM UTF-8 agar karakter Indonesia/Unicode terbaca benar saat dibuka di Microsoft Excel.
   return "\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
 }
 
-function buildExcelXml(rows: string[][]): string {
-  const colWidths = [320, 220, 200, 220]
-    .map((w) => `<Column ss:Width="${w}"/>`)
-    .join("");
+function buildExcelXml(rows: string[][], colWidths: number[]): string {
+  const cols = colWidths.map((w) => `<Column ss:Width="${w}"/>`).join("");
 
   const xmlRows = rows
     .map((row, rowIdx) => {
@@ -71,30 +54,21 @@ function buildExcelXml(rows: string[][]): string {
     '<Style ss:ID="Header"><Font ss:Bold="1" ss:Color="#1F3F6E"/><Interior ss:Color="#EAF3FB" ss:Pattern="Solid"/></Style>',
     "</Styles>",
     '<Worksheet ss:Name="UIBScholar">',
-    `<Table>${colWidths}${xmlRows}</Table>`,
+    `<Table>${cols}${xmlRows}</Table>`,
     "</Worksheet>",
     "</Workbook>",
   ].join("");
 }
 
-/**
- * Ekspor daftar penelitian terpilih ke file CSV atau Excel (.xls).
- * Kolom: Judul, Tempat Publikasi, Penulis, Link Publikasi.
- */
-export async function exportResearches(
-  items: Research[],
+async function deliverExport(
+  rows: string[][],
+  colWidths: number[],
   format: ExportFormat,
-  t: Translator,
+  baseName: string,
 ): Promise<void> {
-  if (items.length === 0) {
-    Alert.alert(t("Ekspor"), t("Pilih minimal 1 penelitian terlebih dahulu."));
-    return;
-  }
-
-  const rows = buildRows(items, t);
   const isCsv = format === "csv";
-  const content = isCsv ? buildCsv(rows) : buildExcelXml(rows);
-  const filename = isCsv ? "uibscholar-penelitian.csv" : "uibscholar-penelitian.xls";
+  const content = isCsv ? buildCsv(rows) : buildExcelXml(rows, colWidths);
+  const filename = `${baseName}.${isCsv ? "csv" : "xls"}`;
   const mimeType = isCsv
     ? "text/csv;charset=utf-8;"
     : "application/vnd.ms-excel;charset=utf-8;";
@@ -130,7 +104,71 @@ export async function exportResearches(
 
     await Share.share({ message: buildCsv(rows), title: filename });
   } catch {
-    // Fallback terakhir jika preview/filesystem tidak didukung di perangkat tertentu.
     await Share.share({ message: buildCsv(rows), title: filename });
   }
+}
+
+/**
+ * Ekspor daftar penelitian terpilih ke file CSV atau Excel (.xls).
+ * Kolom: Judul, Tempat Publikasi, Penulis, Link Publikasi.
+ */
+export async function exportResearches(
+  items: Research[],
+  format: ExportFormat,
+  t: Translator,
+): Promise<void> {
+  if (items.length === 0) {
+    Alert.alert(t("Ekspor"), t("Pilih minimal 1 penelitian terlebih dahulu."));
+    return;
+  }
+
+  const rows: string[][] = [
+    [t("Judul"), t("Tempat Publikasi"), t("Penulis"), t("Link Publikasi")],
+    ...items.map((item) => [
+      item.title,
+      item.journal,
+      formatAuthorList(item.author, item.authors),
+      item.link,
+    ]),
+  ];
+
+  await deliverExport(rows, [320, 220, 200, 220], format, "uibscholar-penelitian");
+}
+
+/**
+ * Ekspor daftar jurnal terpilih ke file CSV atau Excel (.xls).
+ * Kolom: Nama Jurnal, Indeks, Penerbit, Cakupan, Bulan Terbit, Biaya Publikasi, Link Publikasi.
+ */
+export async function exportJournals(
+  items: Journal[],
+  format: ExportFormat,
+  t: Translator,
+): Promise<void> {
+  if (items.length === 0) {
+    Alert.alert(t("Ekspor"), t("Pilih minimal 1 jurnal terlebih dahulu."));
+    return;
+  }
+
+  const rows: string[][] = [
+    [
+      t("Nama Jurnal"),
+      t("Indeks"),
+      t("Penerbit"),
+      t("Cakupan"),
+      t("Bulan Terbit"),
+      t("Biaya Publikasi"),
+      t("Link Publikasi"),
+    ],
+    ...items.map((j) => [
+      j.name,
+      indexLabel(j.index),
+      j.publisher,
+      t(j.scope),
+      formatPublishMonths(j.publishMonths, t),
+      formatFeeText(j.feeAmount, j.feeCurrency, t),
+      j.website ?? "-",
+    ]),
+  ];
+
+  await deliverExport(rows, [260, 100, 200, 180, 220, 140, 220], format, "uibscholar-jurnal");
 }

@@ -2,7 +2,15 @@ import { Button } from "@/src/components/ui/Button";
 import { useT } from "@/src/context/language";
 import { useSaved } from "@/src/context/saved";
 import { researches } from "@/src/data/research";
-import { abbreviateJournalIndex, formatAuthorList, formatCitationAuthor, indexLabel } from "@/src/lib/format";
+import {
+  abbreviateJournalIndex,
+  formatAuthorList,
+  formatCitationAuthor,
+  indexColor,
+  indexLabel,
+  indexSubtextColor,
+  indexTextColor,
+} from "@/src/lib/format";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { Bookmark, Building2, Calendar, ChevronLeft, ExternalLink, Share2, User } from "lucide-react-native";
@@ -68,17 +76,31 @@ export default function PaperDetail() {
               width: 72,
               height: 96,
               borderRadius: 16,
-              backgroundColor: item.journalIndex ? "#1F3F6E" : "#4A80C4",
+              backgroundColor: item.journalIndex ? indexColor(item.journalIndex) : "#4A80C4",
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <Text style={{ color: "white", fontSize: 24, fontFamily: "Poppins_700Bold", lineHeight: 30 }}>
+            <Text
+              style={{
+                color: item.journalIndex ? indexTextColor(item.journalIndex) : "#FFFFFF",
+                fontSize: 24,
+                fontFamily: "Poppins_700Bold",
+                lineHeight: 30,
+              }}
+            >
               {item.journalIndex ? abbreviateJournalIndex(item.journalIndex) : "–"}
             </Text>
             {item.journalIndex ? (
               <Text
-                style={{ color: "rgba(255,255,255,0.75)", fontSize: 8, fontFamily: "Poppins_400Regular", textAlign: "center", marginTop: 2, paddingHorizontal: 4 }}
+                style={{
+                  color: indexSubtextColor(item.journalIndex),
+                  fontSize: 8,
+                  fontFamily: "Poppins_400Regular",
+                  textAlign: "center",
+                  marginTop: 2,
+                  paddingHorizontal: 4,
+                }}
                 numberOfLines={2}
               >
                 {indexLabel(item.journalIndex)}

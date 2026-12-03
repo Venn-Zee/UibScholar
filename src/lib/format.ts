@@ -38,14 +38,37 @@ export function abbreviateJournalIndex(journalIndex: string): string {
   return s.slice(0, 2).toUpperCase();
 }
 
-/** Warna kotak indexing berdasarkan tier (Sinta 1 / Q1 paling gelap). */
+/**
+ * Warna kotak indexing sesuai kuartil Scopus (Q1–Q4) dan peringkat Sinta (S1–S6).
+ * - Scopus: Q1 hijau, Q2 kuning, Q3 oren, Q4 merah.
+ * - Sinta : S1 hijau, S2 hijau ke kuning, S3 kuning, S4 kuning ke oren, S5 oren, S6 oren ke merah.
+ */
 export function indexColor(journalIndex: string): string {
   const s = journalIndex.trim().toLowerCase();
-  if (/^(sinta\s*1|q1)$/.test(s)) return "#0F2D57";
-  if (/^(sinta\s*2|q2)$/.test(s)) return "#1F3F6E";
-  if (/^(sinta\s*3|q3)$/.test(s)) return "#2B5494";
-  if (/^(sinta\s*4|q4)$/.test(s)) return "#3B6CB0";
+  if (/^(scopus\s*)?q1$/.test(s) || /^s(inta)?\s*1$/.test(s)) return "#16A34A"; // Hijau
+  if (/^s(inta)?\s*2$/.test(s)) return "#65A30D"; // Hijau agak ke kuning
+  if (/^(scopus\s*)?q2$/.test(s) || /^s(inta)?\s*3$/.test(s)) return "#E0AF00"; // Kuning
+  if (/^s(inta)?\s*4$/.test(s)) return "#EC8400"; // Kuning ke oren
+  if (/^(scopus\s*)?q3$/.test(s) || /^s(inta)?\s*5$/.test(s)) return "#EA580C"; // Oren
+  if (/^s(inta)?\s*6$/.test(s)) return "#E13C1A"; // Oren ke merah
+  if (/^(scopus\s*)?q4$/.test(s)) return "#DC2626"; // Merah
   return "#4A80C4";
+}
+
+/**
+ * Warna teks di dalam kotak indexing:
+ * - Scopus (Q1–Q4): hitam (#111827) agar langsung berbeda dengan Sinta.
+ * - Sinta (S1–S6) & lainnya: putih (#FFFFFF).
+ */
+export function indexTextColor(journalIndex: string): string {
+  return indexGroup(journalIndex) === "Scopus" ? "#111827" : "#FFFFFF";
+}
+
+/** Warna subteks di bawah kode kotak indexing pada halaman detail. */
+export function indexSubtextColor(journalIndex: string): string {
+  return indexGroup(journalIndex) === "Scopus"
+    ? "rgba(17,24,39,0.78)"
+    : "rgba(255,255,255,0.82)";
 }
 
 /** Daftar nama penulis (tanpa gelar). */
@@ -92,4 +115,32 @@ export function parseScholarId(input: string): string {
   if (!trimmed) return "";
   const match = trimmed.match(/[?&]user=([^&#\s]+)/i);
   return match ? decodeURIComponent(match[1]).trim() : trimmed;
+}
+
+/** Format daftar nama bulan terbit sesuai bahasa aktif. */
+export function formatPublishMonths(
+  months: string[],
+  t: (key: string) => string,
+): string {
+  if (!months || months.length === 0) return "-";
+  return months.map((m) => t(m)).join(", ");
+}
+
+/** Format angka biaya publikasi (pemisah ribuan titik untuk IDR, koma untuk USD). */
+export function formatFeeAmount(amount: number, currency: "IDR" | "USD"): string {
+  const rounded = Math.max(0, Math.round(amount));
+  const sep = currency === "IDR" ? "." : ",";
+  return String(rounded).replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+}
+
+/** Format teks biaya publikasi lengkap untuk ekspor / tampilan teks polos. */
+export function formatFeeText(
+  amount: number,
+  currency: "IDR" | "USD",
+  t: (key: string) => string,
+): string {
+  if (amount <= 0) {
+    return `${currency} 0 (${t("Gratis")})`;
+  }
+  return `${currency} ${formatFeeAmount(amount, currency)}`;
 }

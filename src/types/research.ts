@@ -24,9 +24,9 @@ export type Research = {
 };
 
 export type Filters = {
-  studyProgram?: string;
-  year?: string;
-  publicationType?: string;
+  studyPrograms: string[]; // boleh lebih dari satu
+  years: string[]; // boleh lebih dari satu
+  publicationTypes: string[]; // boleh lebih dari satu
   topics: string[]; // boleh lebih dari satu (cocok jika memuat salah satu)
   methods: string[]; // boleh lebih dari satu
 };

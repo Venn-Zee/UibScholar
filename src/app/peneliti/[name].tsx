@@ -1,14 +1,15 @@
+import { ArticleFilterFields } from "@/src/components/ArticleFilterFields";
 import { ResearchCard } from "@/src/components/ResearchCard";
+import { FilterSheet } from "@/src/components/ui/FilterSheet";
 import { useT } from "@/src/context/language";
 import { useSaved } from "@/src/context/saved";
 import { researches } from "@/src/data/research";
+import { countActiveFilters, emptyFilters, filterResearches } from "@/src/lib/search";
+import { Filters } from "@/src/types/research";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import {
-  Bookmark,
-  Building2,
   Check,
   ChevronLeft,
-  ChevronRight,
   Search,
   SlidersHorizontal,
   User,
@@ -64,7 +65,11 @@ export default function ResearcherProfile() {
 
   const [activeTab, setActiveTab] = useState<TabType>("publikasi");
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortOrder, setSortOrder] = useState<"newest" | "citations">("newest");
+  const [articleFilters, setArticleFilters] = useState<Filters>(emptyFilters);
+  const [draftFilters, setDraftFilters] = useState<Filters>(emptyFilters);
+  const [showFilter, setShowFilter] = useState(false);
+
+  const patchDraft = (p: Partial<Filters>) => setDraftFilters((d) => ({ ...d, ...p }));
 
   const displayName = typeof name === "string" ? name : "Peneliti";
   const items = useMemo(() => researches.filter((r) => r.author === displayName), [displayName]);
@@ -79,24 +84,12 @@ export default function ResearcherProfile() {
   const hIndex = 20;
   const publicationCount = items.length >= 3 ? items.length : 50;
 
-  const filteredItems = useMemo(() => {
-    let list = items;
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
-      list = list.filter(
-        (r) =>
-          r.title.toLowerCase().includes(q) ||
-          r.abstract.toLowerCase().includes(q) ||
-          r.keywords.some((k) => k.toLowerCase().includes(q))
-      );
-    }
-    if (sortOrder === "citations") {
-      list = [...list].sort((a, b) => b.citations - a.citations);
-    } else {
-      list = [...list].sort((a, b) => b.year - a.year);
-    }
-    return list;
-  }, [items, searchQuery, sortOrder]);
+  const activeFilterCount = countActiveFilters(articleFilters);
+
+  const filteredItems = useMemo(
+    () => filterResearches(items, searchQuery, articleFilters),
+    [items, searchQuery, articleFilters],
+  );
 
   return (
     <View className="flex-1 bg-surface">
@@ -216,7 +209,7 @@ export default function ResearcherProfile() {
             {/* Tab 1: Publikasi */}
             {activeTab === "publikasi" && (
               <View className="mt-4">
-                {/* Search Bar + Sort Button */}
+                {/* Search Bar + Filter Button (sama dengan filter cari artikel) */}
                 <View className="mb-4 flex-row items-center gap-2.5">
                   <View className="h-11 flex-1 flex-row items-center gap-2 rounded-full border border-line bg-white px-4">
                     <Search size={18} color="#7A8494" />
@@ -230,13 +223,21 @@ export default function ResearcherProfile() {
                   </View>
 
                   <Pressable
-                    onPress={() =>
-                      setSortOrder((prev) => (prev === "newest" ? "citations" : "newest"))
-                    }
+                    onPress={() => {
+                      setDraftFilters(articleFilters);
+                      setShowFilter(true);
+                    }}
                     className="h-11 w-11 items-center justify-center rounded-full border border-line bg-white active:opacity-80"
                     hitSlop={8}
                   >
                     <SlidersHorizontal size={18} color="#1F3F6E" />
+                    {activeFilterCount > 0 && (
+                      <View className="absolute -right-1 -top-1 h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1">
+                        <Text className="font-poppins-bold text-[10px] text-primary">
+                          {activeFilterCount}
+                        </Text>
+                      </View>
+                    )}
                   </Pressable>
                 </View>
 
@@ -333,6 +334,20 @@ export default function ResearcherProfile() {
           </View>
         </View>
       </ScrollView>
+
+      {/* Pop-up Filter Artikel (animasi seragam dengan Filter Peneliti) */}
+      <FilterSheet
+        visible={showFilter}
+        title="Filter Artikel"
+        onClose={() => setShowFilter(false)}
+        onReset={() => setDraftFilters(emptyFilters)}
+        onApply={() => {
+          setArticleFilters(draftFilters);
+          setShowFilter(false);
+        }}
+      >
+        <ArticleFilterFields draft={draftFilters} onPatch={patchDraft} />
+      </FilterSheet>
     </View>
   );
 }

@@ -1,5 +1,11 @@
 import { useT } from "@/src/context/language";
-import { abbreviateJournalIndex, formatCitationAuthor, indexLabel } from "@/src/lib/format";
+import {
+  abbreviateJournalIndex,
+  formatCitationAuthor,
+  indexColor,
+  indexLabel,
+  indexTextColor,
+} from "@/src/lib/format";
 import { Research } from "@/src/types/research";
 import { Award, Bookmark, BookOpen, Building2, Check, User } from "lucide-react-native";
 import { Pressable, Text, View } from "react-native";
@@ -15,16 +21,6 @@ type Props = {
   onLongPress?: () => void;
 };
 
-/** Warna latar kotak index berdasarkan tier */
-function indexBgColor(journalIndex: string): string {
-  const s = journalIndex.toLowerCase();
-  if (/sinta\s*1|q1|scopus|wos/i.test(s)) return "#0F2D57";
-  if (/sinta\s*2|q2/i.test(s)) return "#1F3F6E";
-  if (/sinta\s*3|q3/i.test(s)) return "#2B5494";
-  if (/sinta\s*4|q4/i.test(s)) return "#3B6CB0";
-  return "#4A80C4";
-}
-
 export function ResearchCard({
   item,
   saved = false,
@@ -38,22 +34,25 @@ export function ResearchCard({
   const { formatDate } = useT();
   const authorCitation = formatCitationAuthor(item.author, item.authors);
   const abbrev = item.journalIndex ? abbreviateJournalIndex(item.journalIndex) : "–";
-  const bgColor = item.journalIndex ? indexBgColor(item.journalIndex) : "#4A80C4";
+  const bgColor = item.journalIndex ? indexColor(item.journalIndex) : "#4A80C4";
+  const textColor = item.journalIndex ? indexTextColor(item.journalIndex) : "#FFFFFF";
 
   return (
     <Pressable
       onPress={selectable ? onToggleSelect : onPress}
       onLongPress={onLongPress}
-      className={`grow flex-row gap-3 rounded-2xl border p-3.5 shadow-sm active:opacity-90 ${
-        selectable && selected ? "border-primary bg-[#F4F8FD]" : "border-line bg-white"
-      }`}
+      style={{
+        borderColor: selectable && selected ? "#1F3F6E" : undefined,
+        backgroundColor: selectable && selected ? "#F4F8FD" : "#FFFFFF",
+      }}
+      className="grow flex-row gap-3 rounded-2xl border border-line bg-white p-3.5 shadow-sm active:opacity-90"
     >
       {/* Kotak Index Jurnal */}
       <View
         style={{ backgroundColor: bgColor, width: 64, height: 96, borderRadius: 12 }}
         className="items-center justify-center"
       >
-        <Text style={{ color: "white", fontSize: 22, fontFamily: "Poppins_700Bold", lineHeight: 28 }}>
+        <Text style={{ color: textColor, fontSize: 22, fontFamily: "Poppins_700Bold", lineHeight: 28 }}>
           {abbrev}
         </Text>
       </View>

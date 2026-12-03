@@ -1,21 +1,16 @@
+import { FilterSheet } from "@/src/components/ui/FilterSheet";
+import { MultiSelect } from "@/src/components/ui/MultiSelect";
 import { ScreenHeader } from "@/src/components/ui/ScreenHeader";
 import { useT } from "@/src/context/language";
+import { STUDY_PROGRAMS } from "@/src/data/programs";
 import { useResponsive } from "@/src/hooks/use-responsive";
 import { stripTitles } from "@/src/lib/format";
-import { getResearchers, type Researcher } from "@/src/lib/search";
+import { getResearchers, uniqueTopics } from "@/src/lib/search";
 import { useRouter } from "expo-router";
-import { ChevronRight, Search, SlidersHorizontal, X } from "lucide-react-native";
+import { ChevronRight, Search, SlidersHorizontal } from "lucide-react-native";
 import { useMemo, useState } from "react";
-import {
-  FlatList,
-  Modal,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { FlatList, Pressable, Text, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 type RoleFilter = "semua" | "dosen" | "mahasiswa";
 
@@ -46,87 +41,64 @@ function getFaculty(program: string): string {
   return "Ilmu Komputer";
 }
 
-/** Ambil semua program studi unik dari data */
-function allPrograms(researchers: Researcher[]): string[] {
-  const set = new Set<string>();
-  researchers.forEach((r) => r.programs.forEach((p) => set.add(p)));
-  return [...set].sort((a, b) => a.localeCompare(b));
-}
-
-function allFaculties(researchers: Researcher[]): string[] {
-  const set = new Set<string>();
-  researchers.forEach((r) => r.programs.forEach((p) => set.add(getFaculty(p))));
-  return [...set].sort((a, b) => a.localeCompare(b));
-}
+const FACULTIES = [
+  ...new Set(STUDY_PROGRAMS.map((p) => getFaculty(p))),
+].sort((a, b) => a.localeCompare(b));
 
 interface FilterState {
   role: RoleFilter;
-  fakultas: string;
-  programStudi: string;
-  bidangKeahlian: string;
+  fakultas: string[];
+  programStudi: string[];
+  bidangKeahlian: string[];
 }
 
 const defaultFilter: FilterState = {
   role: "semua",
-  fakultas: "",
-  programStudi: "",
-  bidangKeahlian: "",
+  fakultas: [],
+  programStudi: [],
+  bidangKeahlian: [],
 };
 
 export default function Peneliti() {
   const router = useRouter();
   const { t } = useT();
-  const insets = useSafeAreaInsets();
   const { columns, gridItemWidth, gridGap } = useResponsive();
 
   const [query, setQuery] = useState("");
   const [showFilterModal, setShowFilterModal] = useState(false);
 
-  /* Applied filters (confirmed by Terapkan button) */
   const [appliedFilter, setAppliedFilter] = useState<FilterState>(defaultFilter);
-  /* Draft filters (edited inside modal before Terapkan) */
   const [draftFilter, setDraftFilter] = useState<FilterState>(defaultFilter);
 
   const allResearchers = useMemo(() => getResearchers(), []);
-  const programs = useMemo(() => allPrograms(allResearchers), [allResearchers]);
-  const faculties = useMemo(() => allFaculties(allResearchers), [allResearchers]);
+  const expertiseOptions = useMemo(() => uniqueTopics(), []);
 
   const filtered = useMemo(() => {
     let list = allResearchers;
 
-    // Role chip filter
     if (appliedFilter.role !== "semua") {
       list = list.filter((p) => getRole(p.name) === appliedFilter.role);
     }
 
-    // Fakultas
-    if (appliedFilter.fakultas.trim()) {
+    if (appliedFilter.fakultas.length > 0) {
       list = list.filter((p) =>
-        p.programs.some((pr) =>
-          getFaculty(pr).toLowerCase().includes(appliedFilter.fakultas.toLowerCase())
-        )
+        p.programs.some((pr) => appliedFilter.fakultas.includes(getFaculty(pr))),
       );
     }
 
-    // Program Studi
-    if (appliedFilter.programStudi.trim()) {
+    if (appliedFilter.programStudi.length > 0) {
       list = list.filter((p) =>
-        p.programs.some((pr) =>
-          pr.toLowerCase().includes(appliedFilter.programStudi.toLowerCase())
-        )
+        p.programs.some((pr) => appliedFilter.programStudi.includes(pr)),
       );
     }
 
-    // Bidang Keahlian (search in programs as proxy)
-    if (appliedFilter.bidangKeahlian.trim()) {
-      const q = appliedFilter.bidangKeahlian.toLowerCase();
+    if (appliedFilter.bidangKeahlian.length > 0) {
+      const selected = appliedFilter.bidangKeahlian.map((k) => k.toLowerCase());
       list = list.filter((p) =>
-        p.programs.some((pr) => pr.toLowerCase().includes(q)) ||
-        p.name.toLowerCase().includes(q)
+        p.keywords.some((k) => selected.includes(k.toLowerCase())),
       );
     }
 
-    // Name search query
     if (query.trim()) {
       const q = query.trim().toLowerCase();
       list = list.filter((p) => p.name.toLowerCase().includes(q));
@@ -135,25 +107,22 @@ export default function Peneliti() {
     return list;
   }, [allResearchers, appliedFilter, query]);
 
-  const hasActiveFilter =
-    appliedFilter.role !== "semua" ||
-    !!appliedFilter.fakultas.trim() ||
-    !!appliedFilter.programStudi.trim() ||
-    !!appliedFilter.bidangKeahlian.trim();
+  const activeFilterCount =
+    (appliedFilter.role !== "semua" ? 1 : 0) +
+    appliedFilter.fakultas.length +
+    appliedFilter.programStudi.length +
+    appliedFilter.bidangKeahlian.length;
 
-  /* Open modal: copy applied → draft */
   function openModal() {
     setDraftFilter({ ...appliedFilter });
     setShowFilterModal(true);
   }
 
-  /* Apply draft → applied */
   function applyFilter() {
     setAppliedFilter({ ...draftFilter });
     setShowFilterModal(false);
   }
 
-  /* Reset draft (inside modal) */
   function resetDraft() {
     setDraftFilter(defaultFilter);
   }
@@ -175,25 +144,18 @@ export default function Peneliti() {
           />
         </View>
 
-        {/* Filter button — with dot indicator when active */}
         <Pressable
           onPress={openModal}
           className="h-12 w-12 items-center justify-center rounded-full border border-field bg-white active:opacity-80"
           hitSlop={6}
         >
-          <SlidersHorizontal size={18} color={hasActiveFilter ? "#1F3F6E" : "#7A8494"} />
-          {hasActiveFilter && (
-            <View
-              style={{
-                position: "absolute",
-                top: 10,
-                right: 10,
-                width: 8,
-                height: 8,
-                borderRadius: 4,
-                backgroundColor: "#F5B301",
-              }}
-            />
+          <SlidersHorizontal size={18} color="#1F3F6E" />
+          {activeFilterCount > 0 && (
+            <View className="absolute -right-1 -top-1 h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1">
+              <Text className="font-poppins-bold text-[10px] text-primary">
+                {activeFilterCount}
+              </Text>
+            </View>
           )}
         </Pressable>
       </View>
@@ -269,159 +231,70 @@ export default function Peneliti() {
         }
       />
 
-      {/* ===== Filter Modal ===== */}
-      <Modal
+      {/* Pop-up Filter Peneliti */}
+      <FilterSheet
         visible={showFilterModal}
-        animationType="slide"
-        transparent
-        onRequestClose={() => setShowFilterModal(false)}
+        title="Filter Peneliti"
+        onClose={() => setShowFilterModal(false)}
+        onReset={resetDraft}
+        onApply={applyFilter}
       >
-        {/* Backdrop */}
-        <Pressable
-          style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.3)" }}
-          onPress={() => setShowFilterModal(false)}
+        {/* Role Chips */}
+        <View className="flex-row flex-wrap gap-2">
+          {(["semua", "dosen", "mahasiswa"] as RoleFilter[]).map((role) => {
+            const active = draftFilter.role === role;
+            const label = role.charAt(0).toUpperCase() + role.slice(1);
+            return (
+              <Pressable
+                key={role}
+                onPress={() => setDraftFilter((prev) => ({ ...prev, role }))}
+                style={{
+                  paddingHorizontal: 16,
+                  paddingVertical: 7,
+                  borderRadius: 999,
+                  borderWidth: 1,
+                  borderColor: active ? "#1F3F6E" : "#D1D5DB",
+                  backgroundColor: active ? "#1F3F6E" : "#FFFFFF",
+                }}
+              >
+                <Text
+                  className={active ? "font-poppins-semibold text-sm text-white" : "font-poppins text-sm text-primary"}
+                >
+                  {t(label)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        {/* Fakultas (dropdown tanpa search bar) */}
+        <MultiSelect
+          label={t("Fakultas")}
+          values={draftFilter.fakultas}
+          options={FACULTIES}
+          searchable={false}
+          onChange={(v) => setDraftFilter((prev) => ({ ...prev, fakultas: v }))}
         />
 
-        {/* Bottom Sheet */}
-        <View
-          style={{
-            backgroundColor: "#FFFFFF",
-            borderTopLeftRadius: 24,
-            borderTopRightRadius: 24,
-            paddingBottom: Math.max(insets.bottom, 16) + 8,
-            paddingHorizontal: 20,
-            paddingTop: 20,
-            position: "absolute",
-            bottom: 0,
-            left: 0,
-            right: 0,
-          }}
-        >
-          {/* Modal Header */}
-          <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 20 }}>
-            <Pressable
-              onPress={() => setShowFilterModal(false)}
-              hitSlop={10}
-              style={{ width: 32 }}
-            >
-              <X size={22} color="#1F3F6E" />
-            </Pressable>
-            <Text
-              style={{ flex: 1, textAlign: "center", fontSize: 16, color: "#1F3F6E" }}
-              className="font-poppins-bold"
-            >
-              {t("Filter Peneliti")}
-            </Text>
-            <Pressable onPress={resetDraft} hitSlop={10} style={{ width: 48, alignItems: "flex-end" }}>
-              <Text className="font-poppins-medium text-sm" style={{ color: "#F5B301" }}>
-                {t("Atur Ulang")}
-              </Text>
-            </Pressable>
-          </View>
+        {/* Program Studi (dropdown tanpa search bar) */}
+        <MultiSelect
+          label={t("Program Studi")}
+          values={draftFilter.programStudi}
+          options={STUDY_PROGRAMS}
+          searchable={false}
+          onChange={(v) => setDraftFilter((prev) => ({ ...prev, programStudi: v }))}
+        />
 
-          <ScrollView showsVerticalScrollIndicator={false}>
-            {/* Role Chips inside modal */}
-            <View style={{ flexDirection: "row", gap: 8, marginBottom: 20, flexWrap: "wrap" }}>
-              {(["semua", "dosen", "mahasiswa"] as RoleFilter[]).map((role) => {
-                const active = draftFilter.role === role;
-                const label = role.charAt(0).toUpperCase() + role.slice(1);
-                return (
-                  <Pressable
-                    key={role}
-                    onPress={() => setDraftFilter((prev) => ({ ...prev, role }))}
-                    style={{
-                      paddingHorizontal: 16,
-                      paddingVertical: 7,
-                      borderRadius: 999,
-                      borderWidth: 1,
-                      borderColor: active ? "#1F3F6E" : "#D1D5DB",
-                      backgroundColor: active ? "#1F3F6E" : "#FFFFFF",
-                    }}
-                  >
-                    <Text
-                      className={active ? "font-poppins-semibold text-sm text-white" : "font-poppins text-sm text-primary"}
-                    >
-                      {t(label)}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-
-            {/* Fakultas Field */}
-            <Text className="mb-1.5 font-poppins-medium text-sm text-primary">{t("Fakultas")}</Text>
-            <TextInput
-              value={draftFilter.fakultas}
-              onChangeText={(v) => setDraftFilter((prev) => ({ ...prev, fakultas: v }))}
-              placeholder={t("Contoh: Ilmu Komputer")}
-              placeholderTextColor="#9AA3B2"
-              className="font-poppins text-sm text-primary"
-              style={{
-                height: 48,
-                borderWidth: 1,
-                borderColor: "#D1D5DB",
-                borderRadius: 10,
-                paddingHorizontal: 14,
-                marginBottom: 16,
-                backgroundColor: "#FFFFFF",
-              }}
-            />
-
-            {/* Program Studi Field */}
-            <Text className="mb-1.5 font-poppins-medium text-sm text-primary">{t("Program Studi")}</Text>
-            <TextInput
-              value={draftFilter.programStudi}
-              onChangeText={(v) => setDraftFilter((prev) => ({ ...prev, programStudi: v }))}
-              placeholder={t("Contoh: Sistem Informasi")}
-              placeholderTextColor="#9AA3B2"
-              className="font-poppins text-sm text-primary"
-              style={{
-                height: 48,
-                borderWidth: 1,
-                borderColor: "#D1D5DB",
-                borderRadius: 10,
-                paddingHorizontal: 14,
-                marginBottom: 16,
-                backgroundColor: "#FFFFFF",
-              }}
-            />
-
-            {/* Bidang Keahlian Field */}
-            <Text className="mb-1.5 font-poppins-medium text-sm text-primary">{t("Bidang Keahlian")}</Text>
-            <TextInput
-              value={draftFilter.bidangKeahlian}
-              onChangeText={(v) => setDraftFilter((prev) => ({ ...prev, bidangKeahlian: v }))}
-              placeholder={t("Contoh: Machine Learning")}
-              placeholderTextColor="#9AA3B2"
-              className="font-poppins text-sm text-primary"
-              style={{
-                height: 48,
-                borderWidth: 1,
-                borderColor: "#D1D5DB",
-                borderRadius: 10,
-                paddingHorizontal: 14,
-                marginBottom: 24,
-                backgroundColor: "#FFFFFF",
-              }}
-            />
-          </ScrollView>
-
-          {/* Terapkan Button */}
-          <Pressable
-            onPress={applyFilter}
-            style={{
-              height: 52,
-              backgroundColor: "#1F3F6E",
-              borderRadius: 14,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            className="active:opacity-90"
-          >
-            <Text className="font-poppins-bold text-base text-white">{t("Terapkan")}</Text>
-          </Pressable>
-        </View>
-      </Modal>
+        {/* Bidang Keahlian (dropdown dengan search bar seperti Topik artikel) */}
+        <MultiSelect
+          label={t("Bidang Keahlian")}
+          values={draftFilter.bidangKeahlian}
+          options={expertiseOptions}
+          searchable
+          searchPlaceholder={t("Cari bidang keahlian...")}
+          onChange={(v) => setDraftFilter((prev) => ({ ...prev, bidangKeahlian: v }))}
+        />
+      </FilterSheet>
     </SafeAreaView>
   );
 }

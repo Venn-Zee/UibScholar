@@ -1,46 +1,28 @@
 /**
- * Data dummy jurnal untuk fitur Compare.
+ * Data dummy jurnal untuk daftar, detail, dan fitur Bandingkan Jurnal.
  *
  * CATATAN INTEGRASI SUPABASE:
- * Saat backend siap, ganti export `journals` dengan query ke tabel `journals`:
- *
- *   const { data } = await supabase.from("journals").select("*");
- *   export const journals: Journal[] = data ?? [];
- *
- * Skema tabel Supabase yang direkomendasikan:
- *   CREATE TABLE journals (
- *     id          text PRIMARY KEY,
- *     name        text NOT NULL,
- *     issn        text,
- *     e_issn      text,
- *     index       text NOT NULL,          -- mis. "Sinta 2", "Scopus"
- *     publisher   text,
- *     scope       text,                   -- bidang ilmu utama
- *     frequency   text,                   -- mis. "4× per tahun"
- *     access_type text,                   -- "Open Access" | "Berbayar" | "Campuran"
- *     language    text,
- *     country     text,
- *     website     text,
- *     topics      text[],                 -- array topik/keyword
- *     description text,
- *     created_at  timestamptz DEFAULT now()
- *   );
+ * Saat backend siap, isi tabel `journals` lewat migrasi di `supabase/migrations/`.
  */
+
+export type Currency = "IDR" | "USD";
 
 export type Journal = {
   id: string;
   name: string;
   issn?: string;
   eIssn?: string;
-  index: string;         // "Sinta 1" | "Sinta 2" | ... | "Scopus" | "WoS"
+  index: string;           // "Sinta 1".."Sinta 6" | "Q1".."Q4"
   publisher: string;
-  scope: string;         // Bidang ilmu utama
-  frequency: string;     // Frekuensi terbit
-  accessType: string;    // "Open Access" | "Berbayar" | "Campuran"
+  scope: string;           // Bidang ilmu utama
+  publishMonths: string[]; // Daftar nama bulan terbit (mis. ["Juni", "Desember"])
+  feeAmount: number;       // Biaya publikasi (0 = Gratis)
+  feeCurrency: Currency;   // "IDR" atau "USD"
+  accessType: string;      // "Open Access" | "Berbayar" | "Campuran"
   language: string;
   country: string;
   website?: string;
-  topics: string[];      // Topik / kata kunci yang dicakup
+  topics: string[];        // Topik / kata kunci yang dicakup
   description: string;
 };
 
@@ -53,7 +35,9 @@ export const journals: Journal[] = [
     index: "Sinta 4",
     publisher: "Universitas Internasional Batam",
     scope: "Sistem Informasi & Teknologi",
-    frequency: "2× per tahun",
+    publishMonths: ["Juni", "Desember"],
+    feeAmount: 350000,
+    feeCurrency: "IDR",
     accessType: "Open Access",
     language: "Indonesia / Inggris",
     country: "Indonesia",
@@ -70,7 +54,9 @@ export const journals: Journal[] = [
     index: "Sinta 3",
     publisher: "LPPM Universitas Dian Nuswantoro",
     scope: "Teknologi Informasi & Komputer",
-    frequency: "3× per tahun",
+    publishMonths: ["Maret", "Juli", "November"],
+    feeAmount: 500000,
+    feeCurrency: "IDR",
     accessType: "Open Access",
     language: "Indonesia",
     country: "Indonesia",
@@ -87,7 +73,9 @@ export const journals: Journal[] = [
     index: "Sinta 4",
     publisher: "APTIKOM",
     scope: "Human-Computer Interaction & UX",
-    frequency: "2× per tahun",
+    publishMonths: ["April", "Oktober"],
+    feeAmount: 400000,
+    feeCurrency: "IDR",
     accessType: "Open Access",
     language: "Indonesia",
     country: "Indonesia",
@@ -104,7 +92,9 @@ export const journals: Journal[] = [
     index: "Sinta 5",
     publisher: "Universitas Islam Negeri Syarif Hidayatullah",
     scope: "Sistem Informasi Manajemen",
-    frequency: "2× per tahun",
+    publishMonths: ["Mei", "November"],
+    feeAmount: 0,
+    feeCurrency: "IDR",
     accessType: "Open Access",
     language: "Indonesia",
     country: "Indonesia",
@@ -121,7 +111,9 @@ export const journals: Journal[] = [
     index: "Sinta 4",
     publisher: "Universitas Udayana",
     scope: "Ilmu Komputer & Informatika",
-    frequency: "2× per tahun",
+    publishMonths: ["Februari", "Agustus"],
+    feeAmount: 300000,
+    feeCurrency: "IDR",
     accessType: "Open Access",
     language: "Indonesia / Inggris",
     country: "Indonesia",
@@ -138,7 +130,9 @@ export const journals: Journal[] = [
     index: "Sinta 5",
     publisher: "Universitas Muhammadiyah Malang",
     scope: "Manajemen & Bisnis",
-    frequency: "2× per tahun",
+    publishMonths: ["Januari", "Juli"],
+    feeAmount: 250000,
+    feeCurrency: "IDR",
     accessType: "Open Access",
     language: "Indonesia",
     country: "Indonesia",
@@ -155,7 +149,9 @@ export const journals: Journal[] = [
     index: "Sinta 3",
     publisher: "Universitas Kristen Petra",
     scope: "Akuntansi & Keuangan",
-    frequency: "4× per tahun",
+    publishMonths: ["Maret", "Juni", "September", "Desember"],
+    feeAmount: 750000,
+    feeCurrency: "IDR",
     accessType: "Open Access",
     language: "Indonesia / Inggris",
     country: "Indonesia",
@@ -172,7 +168,9 @@ export const journals: Journal[] = [
     index: "Sinta 2",
     publisher: "Universitas Indonesia",
     scope: "Hukum & Pembangunan",
-    frequency: "4× per tahun",
+    publishMonths: ["Maret", "Juni", "September", "Desember"],
+    feeAmount: 1000000,
+    feeCurrency: "IDR",
     accessType: "Open Access",
     language: "Indonesia / Inggris",
     country: "Indonesia",
@@ -190,7 +188,12 @@ export const journals: Journal[] = [
     index: "Q1",
     publisher: "Global Academic Press",
     scope: "Computing & Artificial Intelligence",
-    frequency: "12× per tahun",
+    publishMonths: [
+      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+      "Juli", "Agustus", "September", "Oktober", "November", "Desember",
+    ],
+    feeAmount: 1800,
+    feeCurrency: "USD",
     accessType: "Campuran",
     language: "Inggris",
     country: "Belanda",
@@ -206,7 +209,9 @@ export const journals: Journal[] = [
     index: "Q2",
     publisher: "Global Academic Press",
     scope: "Business Analytics & Strategy",
-    frequency: "6× per tahun",
+    publishMonths: ["Januari", "Maret", "Mei", "Juli", "September", "November"],
+    feeAmount: 950,
+    feeCurrency: "USD",
     accessType: "Campuran",
     language: "Inggris",
     country: "Inggris",
@@ -222,7 +227,9 @@ export const journals: Journal[] = [
     index: "Q3",
     publisher: "Nusantara Scientific Publishing",
     scope: "Teknik & Manajemen Rekayasa",
-    frequency: "4× per tahun",
+    publishMonths: ["Februari", "Mei", "Agustus", "November"],
+    feeAmount: 450,
+    feeCurrency: "USD",
     accessType: "Berbayar",
     language: "Inggris",
     country: "Singapura",
@@ -238,7 +245,9 @@ export const journals: Journal[] = [
     index: "Q4",
     publisher: "Nusantara Scientific Publishing",
     scope: "Hukum & Masyarakat Digital",
-    frequency: "2× per tahun",
+    publishMonths: ["April", "Oktober"],
+    feeAmount: 250,
+    feeCurrency: "USD",
     accessType: "Open Access",
     language: "Inggris",
     country: "Malaysia",

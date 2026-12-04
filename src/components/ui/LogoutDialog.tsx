@@ -1,6 +1,5 @@
-import { LogOut, X } from "lucide-react-native";
+import { LogOut } from "lucide-react-native";
 import { Modal, Pressable, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useT } from "@/src/context/language";
 
 interface Props {
@@ -10,7 +9,6 @@ interface Props {
 }
 
 export function LogoutDialog({ visible, onCancel, onConfirm }: Props) {
-  const insets = useSafeAreaInsets();
   const { t } = useT();
 
   return (

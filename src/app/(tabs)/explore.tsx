@@ -8,13 +8,14 @@ import { useT } from "@/src/context/language";
 import { useSaved } from "@/src/context/saved";
 import { researches } from "@/src/data/research";
 import { useResponsive } from "@/src/hooks/use-responsive";
+import { showAlert } from "@/src/lib/alert";
 import { ExportFormat, exportResearches } from "@/src/lib/export";
 import { countActiveFilters, emptyFilters, searchResearches } from "@/src/lib/search";
 import { Filters } from "@/src/types/research";
 import { useRouter } from "expo-router";
 import { Search, SlidersHorizontal } from "lucide-react-native";
 import { useMemo, useState } from "react";
-import { Alert, FlatList, Pressable, Text, TextInput, View } from "react-native";
+import { FlatList, Pressable, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Explore() {
@@ -57,7 +58,7 @@ export default function Explore() {
   const handleExport = (format: ExportFormat) => {
     if (selectedIds.length === 0) {
       setSelecting(true);
-      Alert.alert(t("Ekspor"), t("Pilih minimal 1 penelitian terlebih dahulu."));
+      showAlert(t("Ekspor"), t("Pilih minimal 1 penelitian terlebih dahulu."));
       return;
     }
     const items = researches.filter((r) => selectedIds.includes(r.id));

@@ -3,13 +3,14 @@ import { LogoutDialog } from "@/src/components/ui/LogoutDialog";
 import { useAuth } from "@/src/context/auth";
 import { useT } from "@/src/context/language";
 import { useSaved } from "@/src/context/saved";
+import { showAlert } from "@/src/lib/alert";
 import { parseScholarId } from "@/src/lib/format";
 import { IDENTIFIER_LABEL } from "@/src/types/user";
 import { useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { ChevronRight, ExternalLink, GraduationCap, LogOut, Pencil, Settings } from "lucide-react-native";
 import { ReactNode, useEffect, useState } from "react";
-import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 function MenuItem({ icon, label, onPress, danger }: { icon: ReactNode; label: string; onPress: () => void; danger?: boolean }) {
@@ -47,12 +48,12 @@ export default function Profile() {
     try {
       await updateProfile({ scholarId: cleaned });
       setEditingScholar(false);
-      Alert.alert(
+      showAlert(
         t("Berhasil"),
         cleaned ? t("ID Google Scholar berhasil disimpan.") : t("ID Google Scholar berhasil dihapus."),
       );
     } catch {
-      Alert.alert(t("Gagal"), t("Gagal menyimpan ID Google Scholar."));
+      showAlert(t("Gagal"), t("Gagal menyimpan ID Google Scholar."));
     } finally {
       setSavingScholar(false);
     }

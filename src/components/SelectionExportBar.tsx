@@ -39,18 +39,20 @@ export function SelectionExportBar({
           {selecting ? t("{n} dipilih", { n: selectedCount }) : totalLabel}
         </Text>
 
-        {itemCount > 0 && (
+        {(itemCount > 0 || selecting) && (
           <View className="flex-row flex-wrap items-center gap-2">
             {selecting ? (
               <>
-                <Pressable
-                  onPress={onToggleSelectAll}
-                  className="rounded-lg border border-line bg-white px-2.5 py-1.5 active:opacity-80"
-                >
-                  <Text className="font-poppins-medium text-[11px] text-primary">
-                    {allSelected ? t("Batal Pilih Semua") : t("Pilih Semua")}
-                  </Text>
-                </Pressable>
+                {itemCount > 0 && (
+                  <Pressable
+                    onPress={onToggleSelectAll}
+                    className="rounded-lg border border-line bg-white px-2.5 py-1.5 active:opacity-80"
+                  >
+                    <Text className="font-poppins-medium text-[11px] text-primary">
+                      {allSelected ? t("Batal Pilih Semua") : t("Pilih Semua")}
+                    </Text>
+                  </Pressable>
+                )}
                 <Pressable
                   onPress={onCancelSelect}
                   className="flex-row items-center gap-1 rounded-lg border border-line bg-white px-2.5 py-1.5 active:opacity-80"

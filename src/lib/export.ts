@@ -1,8 +1,9 @@
 import { Journal } from "@/src/data/journals";
+import { showAlert } from "@/src/lib/alert";
 import { formatAuthorList, formatFeeText, formatPublishMonths, indexLabel } from "@/src/lib/format";
 import { Research } from "@/src/types/research";
 import { File, Paths } from "expo-file-system";
-import { Alert, Platform, Share } from "react-native";
+import { Platform, Share } from "react-native";
 
 export type ExportFormat = "csv" | "excel";
 
@@ -118,7 +119,7 @@ export async function exportResearches(
   t: Translator,
 ): Promise<void> {
   if (items.length === 0) {
-    Alert.alert(t("Ekspor"), t("Pilih minimal 1 penelitian terlebih dahulu."));
+    showAlert(t("Ekspor"), t("Pilih minimal 1 penelitian terlebih dahulu."));
     return;
   }
 
@@ -145,7 +146,7 @@ export async function exportJournals(
   t: Translator,
 ): Promise<void> {
   if (items.length === 0) {
-    Alert.alert(t("Ekspor"), t("Pilih minimal 1 jurnal terlebih dahulu."));
+    showAlert(t("Ekspor"), t("Pilih minimal 1 jurnal terlebih dahulu."));
     return;
   }
 

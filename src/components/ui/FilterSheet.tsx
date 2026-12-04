@@ -62,6 +62,7 @@ export function FilterSheet({
   const { t } = useT();
   const insets = useSafeAreaInsets();
   const [mounted, setMounted] = useState(visible);
+  const mountedRef = useRef(visible);
   const [overlay, setOverlay] = useState<{
     owner: string;
     node: ReactNode;
@@ -87,6 +88,7 @@ export function FilterSheet({
 
   useEffect(() => {
     if (visible) {
+      mountedRef.current = true;
       setMounted(true);
       backdropOpacity.setValue(0);
       translateY.setValue(SLIDE_DISTANCE);
@@ -104,7 +106,7 @@ export function FilterSheet({
           useNativeDriver: useNative,
         }),
       ]).start();
-    } else if (mounted) {
+    } else if (mountedRef.current) {
       Animated.parallel([
         Animated.timing(backdropOpacity, {
           toValue: 0,
@@ -120,12 +122,13 @@ export function FilterSheet({
         }),
       ]).start(({ finished }) => {
         if (finished) {
+          mountedRef.current = false;
           setMounted(false);
           setOverlay(null);
         }
       });
     }
-  }, [visible, mounted, backdropOpacity, translateY, useNative]);
+  }, [visible, backdropOpacity, translateY, useNative]);
 
   if (!mounted) return null;
 

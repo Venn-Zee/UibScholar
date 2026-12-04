@@ -6,10 +6,8 @@ import { createContext, ReactNode, useContext, useState } from "react";
 type FilterValue = {
   filters: Filters;
   setFilters: (f: Filters) => void;
-  resetFilters: () => void;
   journalFilters: JournalFilters;
   setJournalFilters: (f: JournalFilters) => void;
-  resetJournalFilters: () => void;
 };
 
 const FilterContext = createContext<FilterValue | null>(null);
@@ -23,10 +21,8 @@ export function FilterProvider({ children }: { children: ReactNode }) {
       value={{
         filters,
         setFilters,
-        resetFilters: () => setFilters(emptyFilters),
         journalFilters,
         setJournalFilters,
-        resetJournalFilters: () => setJournalFilters(emptyJournalFilters),
       }}
     >
       {children}

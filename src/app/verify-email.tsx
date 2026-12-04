@@ -1,11 +1,12 @@
 import { useT } from "@/src/context/language";
 import { Button } from "@/src/components/ui/Button";
 import { ScreenHeader } from "@/src/components/ui/ScreenHeader";
+import { showAlert } from "@/src/lib/alert";
 import { supabase } from "@/src/lib/supabase";
 import { Role, parseRole } from "@/src/types/user";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { Alert, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function VerifyEmail() {
@@ -25,7 +26,7 @@ export default function VerifyEmail() {
       options: { emailRedirectTo: "uibscholar://auth/callback?role=" + encodeURIComponent(role) },
     });
     setSending(false);
-    Alert.alert(t(error ? "Gagal mengirim" : "Email dikirim"), error?.message ?? t("Tautan verifikasi baru telah dikirim."));
+    showAlert(t(error ? "Gagal mengirim" : "Email dikirim"), error?.message ?? t("Tautan verifikasi baru telah dikirim."));
   };
 
   return (

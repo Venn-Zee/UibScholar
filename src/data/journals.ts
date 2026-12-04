@@ -256,13 +256,3 @@ export const journals: Journal[] = [
     description: "Kajian hukum perbandingan dan regulasi transaksi digital di kawasan ASEAN.",
   },
 ];
-
-/** Ambil data jurnal berdasarkan nama jurnal (dari data penelitian) */
-export function getJournalByName(journalName: string): Journal | undefined {
-  return journals.find((j) => j.name === journalName);
-}
-
-/** Ambil semua jurnal unik yang muncul di data penelitian */
-export function getAvailableJournals(): Journal[] {
-  return journals;
-}

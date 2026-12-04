@@ -5,6 +5,7 @@ import { Select } from "@/src/components/ui/Select";
 import { useAuth } from "@/src/context/auth";
 import { useT } from "@/src/context/language";
 import { STUDY_PROGRAMS } from "@/src/data/programs";
+import { showAlert } from "@/src/lib/alert";
 import { parseScholarId } from "@/src/lib/format";
 import { IDENTIFIER_LABEL } from "@/src/types/user";
 import { useRouter } from "expo-router";
@@ -33,8 +34,28 @@ export default function EditProfile() {
   const [email, setEmail] = useState(user?.email ?? "");
   const [program, setProgram] = useState<string | undefined>(user?.studyProgram || undefined);
   const [scholarId, setScholarId] = useState(user?.scholarId ?? "");
+  const [saving, setSaving] = useState(false);
 
   if (!user) return null;
+
+  async function handleSave() {
+    if (!user || saving) return;
+    setSaving(true);
+    try {
+      await updateProfile({
+        name: name.trim() || user.name,
+        email: email.trim(),
+        studyProgram: program ?? "",
+        scholarId: parseScholarId(scholarId),
+      });
+      if (router.canGoBack()) router.back();
+      else router.replace("/(tabs)/profile" as never);
+    } catch {
+      showAlert(t("Gagal"), t("Gagal menyimpan perubahan profil."));
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <SafeAreaView className="flex-1 bg-white">
@@ -66,18 +87,7 @@ export default function EditProfile() {
           <LockedField label={t(IDENTIFIER_LABEL[user.role])} value={user.identifier} />
 
           <View className="mt-2">
-            <Button
-              label={t("Simpan")}
-              onPress={async () => {
-                await updateProfile({
-                  name: name.trim() || user.name,
-                  email: email.trim(),
-                  studyProgram: program ?? "",
-                  scholarId: parseScholarId(scholarId),
-                });
-                router.back();
-              }}
-            />
+            <Button label={t("Simpan")} loading={saving} disabled={saving} onPress={handleSave} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

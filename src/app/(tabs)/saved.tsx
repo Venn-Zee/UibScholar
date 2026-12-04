@@ -4,11 +4,12 @@ import { useT } from "@/src/context/language";
 import { useSaved } from "@/src/context/saved";
 import { researches } from "@/src/data/research";
 import { useResponsive } from "@/src/hooks/use-responsive";
+import { showAlert } from "@/src/lib/alert";
 import { ExportFormat, exportResearches } from "@/src/lib/export";
 import { useRouter } from "expo-router";
 import { Bookmark } from "lucide-react-native";
 import { useState } from "react";
-import { Alert, FlatList, Text, View } from "react-native";
+import { FlatList, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Saved() {
@@ -43,7 +44,7 @@ export default function Saved() {
   const handleExport = (format: ExportFormat) => {
     if (visibleSelectedIds.length === 0) {
       setSelecting(true);
-      Alert.alert(t("Ekspor"), t("Pilih minimal 1 penelitian terlebih dahulu."));
+      showAlert(t("Ekspor"), t("Pilih minimal 1 penelitian terlebih dahulu."));
       return;
     }
     const selectedItems = items.filter((r) => visibleSelectedIds.includes(r.id));

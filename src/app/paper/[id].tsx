@@ -60,7 +60,10 @@ export default function PaperDetail() {
   return (
     <SafeAreaView className="flex-1 bg-white">
       <View className="flex-row items-center justify-between px-5 pt-2">
-        <Pressable onPress={() => router.back()} hitSlop={10}>
+        <Pressable
+          onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/home" as never))}
+          hitSlop={10}
+        >
           <ChevronLeft size={26} color="#1F3F6E" />
         </Pressable>
         <Pressable onPress={() => toggleSave(item.id)} hitSlop={10}>

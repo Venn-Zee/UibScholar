@@ -1,9 +1,10 @@
 import { tr, useT } from "@/src/context/language";
+import { showAlert } from "@/src/lib/alert";
 import { supabase } from "@/src/lib/supabase";
 import { Role, parseRole } from "@/src/types/user";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, Text, View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function AuthCallback() {
@@ -20,9 +21,9 @@ export default function AuthCallback() {
       const role: Role = parseRole(params.role);
       if (params.error_description) {
         setMessage("Verifikasi gagal.");
-        Alert.alert(tr("Verifikasi gagal"), String(params.error_description), [
-          { text: "OK", onPress: () => router.replace({ pathname: "/login", params: { role } }) },
-        ]);
+        showAlert(tr("Verifikasi gagal"), String(params.error_description), {
+          onOk: () => router.replace({ pathname: "/login", params: { role } }),
+        });
         return;
       }
       if (params.token_hash && params.type) {
@@ -32,9 +33,10 @@ export default function AuthCallback() {
         });
         if (error) {
           setMessage("Tautan verifikasi tidak valid atau sudah digunakan.");
-          Alert.alert(tr("Verifikasi gagal"), error.message, [
-            { text: tr("Ke Halaman Masuk"), onPress: () => router.replace({ pathname: "/login", params: { role } }) },
-          ]);
+          showAlert(tr("Verifikasi gagal"), error.message, {
+            okLabel: tr("Ke Halaman Masuk"),
+            onOk: () => router.replace({ pathname: "/login", params: { role } }),
+          });
           return;
         }
       }

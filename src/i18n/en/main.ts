@@ -24,8 +24,6 @@ const en: Record<string, string> = {
   "Berlaku mulai semester genap 2025/2026": "Effective from the 2025/2026 even semester",
   "Publikasi Terverifikasi": "Verified Publications",
   "Penelitian diperiksa oleh LPPM UIB": "Research is reviewed by LPPM UIB",
-  "Ajukan Penelitianmu": "Submit Your Research",
-  "Bagikan karya ke sivitas UIB": "Share your work with the UIB community",
 
   // Jelajahi & Pilih/Ekspor
   "Cari Penelitian": "Search Research",
@@ -44,8 +42,6 @@ const en: Record<string, string> = {
   // Jurnal
   Semua: "All",
   "Cari jurnal, penerbit, atau topik...": "Search journals, publishers, or topics...",
-  "{n} publikasi di aplikasi": "{n} publications in the app",
-  "{n} publikasi": "{n} publications",
   "Bandingkan Jurnal": "Compare Journals",
   "Jurnal tidak ditemukan.": "No journals found.",
 
@@ -57,7 +53,6 @@ const en: Record<string, string> = {
   // Profil
   "{n} penelitian tersimpan": "{n} saved research",
   "Edit Profil": "Edit Profile",
-  "Ajukan Penelitian": "Submit Research",
   Pengaturan: "Settings",
   Keluar: "Log Out",
   Nama: "Name",
@@ -80,6 +75,7 @@ const en: Record<string, string> = {
   "ID Google Scholar berhasil disimpan.": "Google Scholar ID saved successfully.",
   "ID Google Scholar berhasil dihapus.": "Google Scholar ID removed successfully.",
   "Gagal menyimpan ID Google Scholar.": "Failed to save Google Scholar ID.",
+  "Gagal menyimpan perubahan profil.": "Failed to save profile changes.",
 
   // Peran pengguna
   Dosen: "Lecturer",
@@ -114,31 +110,9 @@ const en: Record<string, string> = {
     "This research is now available and can be found through UIBScholar.",
   "Lihat Penelitian": "View Research",
 
-  // Ajukan penelitian
-  "Pengajuan terkirim": "Submission sent",
-  "Penelitianmu masuk antrean verifikasi. Admin akan memeriksa tautan dan metadata sebelum ditampilkan sebagai Terverifikasi.":
-    "Your research has entered the verification queue. An admin will check the link and metadata before it is shown as Verified.",
-  OK: "OK",
-  "Masukkan metadata dan tautan langsung ke halaman jurnal. File PDF tidak disimpan di UIBScholar.":
-    "Enter the metadata and a direct link to the journal page. PDF files are not stored in UIBScholar.",
-  "Judul Penelitian": "Research Title",
-  Judul: "Title",
-  "Nama Jurnal": "Journal Name",
-  "Nama jurnal": "Journal name",
-  "Indeks Jurnal": "Journal Index",
-  "Pilih indeks": "Select index",
-  "Pilih program studi": "Select study program",
-  "Tautan ke Jurnal": "Link to Journal",
-  "Isi judul, nama jurnal, indeks jurnal, dan tautan (diawali http:// atau https://).":
-    "Fill in the title, journal name, journal index, and link (starting with http:// or https://).",
-  "Kirim untuk Verifikasi": "Submit for Verification",
-
   // Nilai data jurnal (ditampilkan lewat t(value))
-  "12× per tahun": "12× per year",
-  "2× per tahun": "2× per year",
-  "3× per tahun": "3× per year",
-  "4× per tahun": "4× per year",
-  "6× per tahun": "6× per year",
+  "Pilih program studi": "Select study program",
+  Judul: "Title",
   "Open Access": "Open Access",
   Berbayar: "Paid",
   Campuran: "Mixed",

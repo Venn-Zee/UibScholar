@@ -4,17 +4,10 @@ import { Button } from "@/src/components/ui/Button";
 import { Image } from "@/src/components/ui/Image";
 import { Input } from "@/src/components/ui/Input";
 import { useAuth } from "@/src/context/auth";
-import {
-  recoverySupabase,
-  supabase,
-} from "@/src/lib/supabase";
+import { supabase } from "@/src/lib/supabase";
 import { MAX_FORM_WIDTH, useResponsive } from "@/src/hooks/use-responsive";
 import { IDENTIFIER_LABEL, parseRole } from "@/src/types/user";
-import {
-  Link,
-  useLocalSearchParams,
-  useRouter,
-} from "expo-router";
+import { Link, useLocalSearchParams } from "expo-router";
 import * as ExpoLinking from "expo-linking";
 import { useEffect, useState } from "react";
 import {
@@ -45,7 +38,6 @@ function formatCountdown(seconds: number) {
 
 export default function Login() {
   const { authPadding } = useResponsive();
-  const router = useRouter();
 
   const params = useLocalSearchParams<{
     role?: string;

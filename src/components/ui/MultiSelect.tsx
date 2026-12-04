@@ -1,7 +1,7 @@
 import { useSheetOverlay } from "@/src/components/ui/FilterSheet";
 import { useT } from "@/src/context/language";
 import { Check, ChevronDown, Search, X } from "lucide-react-native";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   FlatList,
   KeyboardAvoidingView,
@@ -171,6 +171,8 @@ export function MultiSelect({
   const sheetOverlay = useSheetOverlay();
   const pickerKey = useId();
   const [open, setOpen] = useState(false);
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
 
   const labelOf = (o: string) => (formatOption ? formatOption(o) : t(o));
   const close = () => {
@@ -188,7 +190,7 @@ export function MultiSelect({
         label={label}
         values={values}
         options={options}
-        onChange={onChange}
+        onChange={(next) => onChangeRef.current(next)}
         searchable={searchable}
         searchPlaceholder={searchPlaceholder}
         formatOption={formatOption}

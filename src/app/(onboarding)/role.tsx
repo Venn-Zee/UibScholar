@@ -14,7 +14,7 @@ export default function Role() {
     <SafeAreaView className="flex-1 bg-surface px-6">
       <View className="mt-2 flex-row items-center gap-4">
         <Pressable
-          onPress={() => router.back()}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace("/welcome"))}
           className="h-12 w-12 items-center justify-center rounded-full bg-white"
         >
           <ChevronLeft color="#000" size={22} />

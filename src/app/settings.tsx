@@ -29,7 +29,7 @@ export default function SettingsScreen() {
     const currentRole = user?.role;
     await logout();
     setShowLogout(false);
-    router.dismissAll();
+    if (router.canDismiss()) router.dismissAll();
     if (currentRole) {
       router.replace({ pathname: "/login", params: { role: currentRole } });
     } else {

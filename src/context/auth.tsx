@@ -57,17 +57,6 @@ const roleFromDb = (role: string): Role => {
   return "Umum";
 };
 
-type ProfileRow = {
-  full_name: string | null;
-  email: string | null;
-  identifier: string | null;
-  role: string;
-  approval_status: string;
-  study_programs: {
-    name: string;
-  } | null;
-};
-
 // Memuat profil berdasarkan session Supabase.
 async function loadProfile(
   session: Session
@@ -168,18 +157,6 @@ export function AuthProvider({
       ) {
         router.replace("/approval");
       }
-    },
-    []
-  );
-
-  // Memuat ulang profil pengguna.
-  const refreshCurrentProfile = useCallback(
-    async (session: Session) => {
-      const profile = await loadProfile(session);
-
-      setUser(profile);
-
-      return profile;
     },
     []
   );

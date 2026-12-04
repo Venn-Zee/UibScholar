@@ -7,6 +7,7 @@ import { useFilters } from "@/src/context/filters";
 import { useT } from "@/src/context/language";
 import { Journal } from "@/src/data/journals";
 import { useResponsive } from "@/src/hooks/use-responsive";
+import { showAlert } from "@/src/lib/alert";
 import { ExportFormat, exportJournals } from "@/src/lib/export";
 import {
   abbreviateJournalIndex,
@@ -25,7 +26,7 @@ import {
 import { useRouter } from "expo-router";
 import { Calendar, Check, GitCompare, Search, SlidersHorizontal } from "lucide-react-native";
 import { useEffect, useMemo, useState } from "react";
-import { Alert, FlatList, Pressable, Text, TextInput, View } from "react-native";
+import { FlatList, Pressable, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const GROUPS = ["Semua", "Scopus", "Sinta"] as const;
@@ -83,7 +84,7 @@ export default function JurnalList() {
   const handleExport = (format: ExportFormat) => {
     if (selectedIds.length === 0) {
       setSelecting(true);
-      Alert.alert(t("Ekspor"), t("Pilih minimal 1 jurnal terlebih dahulu."));
+      showAlert(t("Ekspor"), t("Pilih minimal 1 jurnal terlebih dahulu."));
       return;
     }
     const selectedItems = list.filter((j) => selectedIds.includes(j.id));

@@ -26,10 +26,6 @@ export function SuspenseFallback() {
 export default function RootLayout() {
   const pathname = usePathname();
 
-    useEffect(() => {
-      console.log("CURRENT MOBILE ROUTE:", pathname);
-    }, [pathname]);
-    
   const [loaded] = useFonts({
     Poppins_400Regular,
     Poppins_500Medium,
@@ -52,10 +48,7 @@ export default function RootLayout() {
           {/* Kolom aplikasi: di HP memenuhi layar, di tablet/web dibatasi lebarnya dan dipusatkan. */}
           <View style={{ flex: 1, alignItems: "center", backgroundColor: "#D9E6F2" }}>
             <View style={{ flex: 1, width: "100%", maxWidth: frameMaxWidth(pathname) }}>
-              <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#EAF3FB" } }}>
-                <Stack.Screen name="filter" options={{ presentation: "modal" }} />
-                <Stack.Screen name="filter-jurnal" options={{ presentation: "modal" }} />
-              </Stack>
+              <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#EAF3FB" } }} />
             </View>
           </View>
         </FilterProvider>

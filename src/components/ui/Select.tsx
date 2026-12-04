@@ -1,7 +1,7 @@
 import { useT } from "@/src/context/language";
 import { Check, ChevronDown } from "lucide-react-native";
 import { useState } from "react";
-import { FlatList, Modal, Pressable, Text, View } from "react-native";
+import { FlatList, Modal, Pressable, StyleSheet, Text, View } from "react-native";
 
 type Props = {
   label: string;
@@ -32,7 +32,8 @@ export function Select({ label, value, options, onChange, placeholder = "Semua",
       </Pressable>
 
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
-        <Pressable className="flex-1 justify-end bg-black/40" onPress={() => setOpen(false)}>
+        <View className="flex-1 justify-end bg-black/40">
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setOpen(false)} />
           <View className="max-h-[60%] w-full max-w-[560px] self-center rounded-t-3xl bg-white px-5 pb-8 pt-5">
             <Text className="mb-2 font-poppins-bold text-lg text-primary">{t(label)}</Text>
             <FlatList
@@ -57,7 +58,7 @@ export function Select({ label, value, options, onChange, placeholder = "Semua",
               }}
             />
           </View>
-        </Pressable>
+        </View>
       </Modal>
     </View>
   );
